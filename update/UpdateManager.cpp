@@ -1,6 +1,7 @@
 #include "UpdateManager.h"
 
 #include <numeric>
+#include <QTimer>
 
 #ifndef NREMOTEADDR
 #define NREMOTEADDR "http://localhost:8000/api"
@@ -340,6 +341,15 @@ int UpdateManager::downloadAll(const QString &existsDir, const QList<FetchResult
         request.setTransferTimeout(MaxTimeout);
         QNetworkReply *reply = m_manager->get(request);
         QEventLoop loop;
+
+        // Poll stop flag so stop() interrupts the download even when no data is flowing
+        QTimer stopPoll;
+        stopPoll.setInterval(100);
+        QObject::connect(&stopPoll, &QTimer::timeout, &loop, [&]() {
+            if (m_forclyExit.load() && reply->isRunning())
+                reply->abort();
+        });
+        stopPoll.start();
 
         quint64 attemptBytesCounted = 0;
         bool writeErrorOccurred = false;

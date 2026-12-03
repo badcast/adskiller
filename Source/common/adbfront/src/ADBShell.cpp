@@ -37,6 +37,8 @@ struct AdbGlobal
     std::pair<std::uint32_t, std::uint32_t> dataRxTx {0, 0};
     QString devId;
     std::atomic<int> data {0};
+    std::atomic<bool> running {false};
+    int inflight {-1};
     int ref {0};
 };
 
@@ -49,6 +51,16 @@ void IOInterpret_tty(AdbGlobal *global)
 {
     if (global == nullptr)
         return;
+
+    struct RunGuard
+    {
+        AdbGlobal *g;
+        ~RunGuard()
+        {
+            g->data.store(0);
+            g->running.store(false);
+        }
+    } runGuard {global};
 
     try
     {
@@ -77,6 +89,7 @@ void IOInterpret_tty(AdbGlobal *global)
                     reqId = global->requests.front().first;
                     args = std::move(global->requests.front().second);
                     global->requests.pop_front();
+                    global->inflight = reqId;
                 }
             }
 
@@ -147,8 +160,14 @@ void IOInterpret_tty(AdbGlobal *global)
                     if (elapsedMs > ExecWaitTime)
                     {
                         qWarning() << "AdbShell command timed out after" << ExecWaitTime << "ms:" << args.join(' ');
-                        process.write("\x03\n");
-                        process.waitForBytesWritten(500);
+                        // No tty: Ctrl-C does not work, so restart the shell to drop the hung command
+                        // (otherwise its late marker would pollute the next command's output).
+                        process.kill();
+                        process.waitForFinished(1000);
+                        process.start(
+                            AdbExecutableFilename(), QStringList() << "-s" << global->devId << "shell", QIODevice::ReadWrite);
+                        if (!process.waitForStarted(3000))
+                            global->data.store(0);
                         break;
                     }
                 }
@@ -159,6 +178,7 @@ void IOInterpret_tty(AdbGlobal *global)
                     res.exitCode = cmdFinished ? exitCode : -1;
                     res.output = std::move(output);
                     global->responces[reqId] = std::move(res);
+                    global->inflight = -1;
                 }
             }
             else
@@ -201,11 +221,26 @@ std::shared_ptr<AdbGlobal> refGlobal(const QString &devId)
         {
             glob = globals[devId];
             glob->ref++;
+            if (!glob->running.load())
+            {
+                // Worker thread died (adb shell exited): restart it
+                if (glob->thread)
+                {
+                    if (glob->thread->joinable())
+                        glob->thread->join();
+                    delete glob->thread;
+                    glob->thread = nullptr;
+                }
+                glob->data.store(0);
+                glob->inflight = -1;
+                isNew = true;
+            }
         }
     }
 
     if (isNew)
     {
+        glob->running.store(true);
         glob->thread = new std::thread(IOInterpret_tty, glob.get());
         int counter = 30;
         while (glob->data.load() == 0 && counter-- > 0)
@@ -295,6 +330,8 @@ bool AdbShell::connect(const QString &deviceId)
             return true;
         exit();
     }
+    else if (ref)
+        exit(); // drop dead reference before re-connecting
     if (Adb::deviceStatus(deviceId) != AdbConStatus::DEVICE)
         return false;
     return (ref = refGlobal(deviceId)) != nullptr && isConnect();
@@ -387,7 +424,7 @@ bool AdbShell::hasReqID(int requestId)
         if (r.first == requestId)
             return true;
     }
-    return (ref->responces.find(requestId) != ref->responces.end());
+    return ref->inflight == requestId || (ref->responces.find(requestId) != ref->responces.end());
 }
 
 QString AdbShell::getprop(const QString &propname)
@@ -634,7 +671,7 @@ AdbPackageDetails AdbShell::parseDumpsys(const QString &dumpsysOutput, const QSt
             actEnd = dumpsysOutput.indexOf("Service Resolver Table:", actIdx);
         QString actBlock
             = (actEnd != -1) ? dumpsysOutput.mid(actIdx, actEnd - actIdx) : dumpsysOutput.mid(actIdx, 3000);
-        static QRegularExpression reComp(pkgName + "/([a-zA-Z0-9_\\.]+)");
+        const QRegularExpression reComp(QRegularExpression::escape(pkgName) + "/([a-zA-Z0-9_\\.]+)");
         auto actMatch = reComp.globalMatch(actBlock);
         while (actMatch.hasNext())
         {
@@ -652,7 +689,7 @@ AdbPackageDetails AdbShell::parseDumpsys(const QString &dumpsysOutput, const QSt
         int srvEnd = dumpsysOutput.indexOf("Provider Resolver Table:", srvIdx);
         QString srvBlock
             = (srvEnd != -1) ? dumpsysOutput.mid(srvIdx, srvEnd - srvIdx) : dumpsysOutput.mid(srvIdx, 3000);
-        static QRegularExpression reComp(pkgName + "/([a-zA-Z0-9_\\.]+)");
+        const QRegularExpression reComp(QRegularExpression::escape(pkgName) + "/([a-zA-Z0-9_\\.]+)");
         auto srvMatch = reComp.globalMatch(srvBlock);
         while (srvMatch.hasNext())
         {
@@ -668,7 +705,7 @@ AdbPackageDetails AdbShell::parseDumpsys(const QString &dumpsysOutput, const QSt
         int recEnd = dumpsysOutput.indexOf("Service Resolver Table:", recIdx);
         QString recBlock
             = (recEnd != -1) ? dumpsysOutput.mid(recIdx, recEnd - recIdx) : dumpsysOutput.mid(recIdx, 3000);
-        static QRegularExpression reComp(pkgName + "/([a-zA-Z0-9_\\.]+)");
+        const QRegularExpression reComp(QRegularExpression::escape(pkgName) + "/([a-zA-Z0-9_\\.]+)");
         auto recMatch = reComp.globalMatch(recBlock);
         while (recMatch.hasNext())
         {
@@ -684,7 +721,7 @@ AdbPackageDetails AdbShell::parseDumpsys(const QString &dumpsysOutput, const QSt
         int prvEnd = dumpsysOutput.indexOf("\n\n", prvIdx);
         QString prvBlock
             = (prvEnd != -1) ? dumpsysOutput.mid(prvIdx, prvEnd - prvIdx) : dumpsysOutput.mid(prvIdx, 3000);
-        static QRegularExpression reComp(pkgName + "/([a-zA-Z0-9_\\.]+)");
+        const QRegularExpression reComp(QRegularExpression::escape(pkgName) + "/([a-zA-Z0-9_\\.]+)");
         auto prvMatch = reComp.globalMatch(prvBlock);
         while (prvMatch.hasNext())
         {

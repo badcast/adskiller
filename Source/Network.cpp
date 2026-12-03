@@ -234,7 +234,9 @@ void Network::onAuthJWTFinished()
     _lastBytes = 0;
     if (reply)
     {
-        if (reply->error() == QNetworkReply::NoError)
+        // Auth failures may come as HTTP 4xx with a JSON body: parse it instead of reporting a network error
+        if (reply->error() == QNetworkReply::NoError
+            || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).isValid())
         {
             const QByteArray responce = reply->readAll();
             _lastBytes = responce.size();
@@ -291,7 +293,7 @@ void Network::onFetchingVersion()
                 const QJsonObject obj = jsonResp.object();
                 const auto versionVal = obj[QStringLiteral("version")];
                 const auto urlVal = obj[QStringLiteral("url")];
-                if (!versionVal.isNull() && !urlVal.isNull())
+                if (versionVal.isString() && urlVal.isString())
                 {
                     version = versionVal.toString();
                     url = urlVal.toString();
@@ -342,6 +344,14 @@ void Network::onPullServiceList()
                     }
                     status = NetworkStatus::OK;
                 }
+                else if (status == NetworkStatus::OK)
+                {
+                    status = NetworkStatus::ServerError; // malformed response
+                }
+            }
+            else
+            {
+                status = NetworkStatus::ServerError;
             }
         }
         emit sPullServiceList(services, status == NetworkStatus::OK);
@@ -372,13 +382,21 @@ void Network::onPullServiceUUID()
                 const auto resVal = rootObj[QStringLiteral("result")];
                 const auto guidVal = rootObj[QStringLiteral("guid")];
 
-                if (status == 0 && !resVal.isNull() && !guidVal.isNull())
+                if (status == 0 && resVal.isObject() && guidVal.isString())
                 {
                     guid = guidVal.toString();
                     responce = resVal.toObject();
                     so = so_destrify(rootObj[QStringLiteral("type")].toString());
                     status = NetworkStatus::OK;
                 }
+                else if (status == NetworkStatus::OK)
+                {
+                    status = NetworkStatus::ServerError; // malformed response
+                }
+            }
+            else
+            {
+                status = NetworkStatus::ServerError;
             }
         }
 
