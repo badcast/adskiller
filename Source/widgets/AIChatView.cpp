@@ -434,7 +434,7 @@ void AIChatView::showWelcome()
     scrollToBottom();
 
     if (messageCount() == 3)
-        addAIMessage("Салам алейкум 👋!");
+        addAIMessage("Привет👋. Если, что спрашивай - отвечу!");
 }
 
 void AIChatView::showLocked()
