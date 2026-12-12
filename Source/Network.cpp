@@ -323,7 +323,7 @@ void Network::onPullServiceList()
             if (!jsonResp.isNull())
             {
                 const QJsonObject rootObj = jsonResp.object();
-                status = rootObj[QStringLiteral("status")].toInt();
+                status = rootObj[QStringLiteral("status")].toInt(NetworkStatus::ServerError);
                 const QJsonValue resultVal = rootObj[QStringLiteral("result")];
                 if (status == 0 && resultVal.isArray())
                 {
@@ -378,7 +378,7 @@ void Network::onPullServiceUUID()
             if (!jsonResp.isNull())
             {
                 const QJsonObject rootObj = jsonResp.object();
-                status = rootObj[QStringLiteral("status")].toInt();
+                status = rootObj[QStringLiteral("status")].toInt(NetworkStatus::ServerError);
                 const auto resVal = rootObj[QStringLiteral("result")];
                 const auto guidVal = rootObj[QStringLiteral("guid")];
 

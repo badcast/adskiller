@@ -359,12 +359,11 @@ public:
     QString widgetIconName() override;
 
 public slots:
-    void slotPullMyDeviceList(const QJsonObject responce, const QString guid, ServiceOperation so, bool ok);
-
     void slotQuaranteeUpdate();
     void slotRefresh();
 
 private:
+    Network *deviceListRequest = nullptr;
     int mInternalData;
     QTableView *table;
     QDateEdit *dateEditBegin;
@@ -374,6 +373,7 @@ private:
     std::shared_ptr<QList<DeviceItemInfo>> actual;
     std::shared_ptr<QList<DeviceItemInfo>> expired;
 
+    void updateDeviceList(const QJsonObject &response, bool ok);
     void clearMyDevicesPage(QString text);
     void fillMyDevicesPage();
 };

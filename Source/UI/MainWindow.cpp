@@ -29,6 +29,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
+#include <QPromise>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -38,6 +39,7 @@
 #include <QStyleFactory>
 #include <QTableView>
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -1973,6 +1975,7 @@ void MainWindow::pageShownPreStart(int page)
                 ui->authButton->click();
             break;
         case DevicesPage:
+        {
             if (ServiceProvider::currentService() == nullptr)
             {
                 QMessageBox::warning(this, "Service is not connected", "Service module is no load.");
@@ -1995,11 +1998,20 @@ void MainWindow::pageShownPreStart(int page)
                 s_adbVisualizer->startAnimation();
             }
 
+            const auto selection = ++deviceSelectionGeneration;
             delayUI(500);
+            if (curPage != DevicesPage || selection != deviceSelectionGeneration)
+                return;
 
-            delayUICallLoop(300, [this]() -> bool {
+            using AndroidDevices = QList<std::pair<AdbDevice, AdbConStatus>>;
+            delayUICallLoop(300, [this, selection, scan = QFuture<AndroidDevices>()]() mutable -> bool {
+                if (selection != deviceSelectionGeneration)
+                {
+                    scan.cancel();
+                    return false;
+                }
                 auto *vis = s_adbVisualizer;
-                if (!deviceSelectSwitched)
+                if (curPage == DevicesPage && !deviceSelectSwitched)
                 {
                     if (connectPhone.connectionType == DeviceConnectType::Apple)
                     {
@@ -2104,7 +2116,35 @@ void MainWindow::pageShownPreStart(int page)
                     }
                     else
                     {
-                        QList<AdbDevice> devices = Adb::getDevices();
+                        if (!scan.isValid())
+                        {
+                            auto promise = std::make_shared<QPromise<AndroidDevices>>();
+                            scan = promise->future();
+                            promise->start();
+                            QThreadPool::globalInstance()->start([promise]() {
+                                AndroidDevices devices;
+                                if (!promise->isCanceled())
+                                {
+                                    const auto detected = Adb::getDevices();
+                                    for (const auto &device : detected)
+                                    {
+                                        if (promise->isCanceled())
+                                            break;
+                                        const auto status = Adb::deviceStatus(device.devId);
+                                        devices.append({device, status});
+                                        if (status == DEVICE)
+                                            break;
+                                    }
+                                    promise->addResult(std::move(devices));
+                                }
+                                promise->finish();
+                            });
+                            return true;
+                        }
+                        if (!scan.isFinished())
+                            return true;
+                        const auto devices = scan.result();
+                        scan = {};
                         if (devices.isEmpty())
                         {
                             if (vis && vis->status() != UNKNOWN)
@@ -2128,9 +2168,8 @@ void MainWindow::pageShownPreStart(int page)
                             AdbDevice authDev;
                             AdbDevice unauthDev;
 
-                            for (const AdbDevice &device : std::as_const(devices))
+                            for (const auto &[device, status] : devices)
                             {
-                                AdbConStatus status = Adb::deviceStatus(device.devId);
                                 if (status == DEVICE)
                                 {
                                     hasAuth = true;
@@ -2202,15 +2241,20 @@ void MainWindow::pageShownPreStart(int page)
                         }
                     }
                 }
-                if (ServiceProvider::currentService()->canStart() && !deviceSelectSwitched)
+                if (curPage == DevicesPage && ServiceProvider::currentService()
+                    && ServiceProvider::currentService()->canStart() && !deviceSelectSwitched)
                 {
                     deviceSelectSwitched = true;
                     deviceLeftAnimator->start();
                     delayUI(1800);
-                    showPageLoader(ServiceProvider::currentService()->targetPage());
+                    if (selection != deviceSelectionGeneration)
+                        return false;
+                    if (curPage == DevicesPage && ServiceProvider::currentService())
+                        showPageLoader(ServiceProvider::currentService()->targetPage());
                 }
                 if (curPage != DevicesPage)
                 {
+                    scan.cancel();
                     deviceLeftAnimator->stop();
                     ui->device_left_group->setMaximumWidth(QWIDGETSIZE_MAX);
                     if (vis)
@@ -2220,6 +2264,7 @@ void MainWindow::pageShownPreStart(int page)
             });
 
             break;
+        }
         case CabinetPage:
         {
             ui->scrollArea_3->verticalScrollBar()->setValue(0);

@@ -244,6 +244,7 @@ private:
     QTimer *versionChecker;
     Snowflake *snows;
     bool deviceSelectSwitched;
+    quint64 deviceSelectionGeneration = 0;
     PixelBlastSideButton *m_pixelBlastSideButton = nullptr;
     std::shared_ptr<PixelBlastGameService> m_pixelBlastService;
 

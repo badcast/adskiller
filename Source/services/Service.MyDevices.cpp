@@ -141,9 +141,9 @@ PageIndex MyDeviceService::targetPage()
 
 void MyDeviceService::slotRefresh()
 {
-    clearMyDevicesPage("Запрос...");
-    if (mInternalData & 0x2)
+    if (!isStarted() || (mInternalData & 0x2))
         return;
+    clearMyDevicesPage("Запрос...");
     mInternalData |= 0x2;
     QDateTime dtStart = dateEditBegin->dateTime();
     QDateTime dtEnd = dateEditEnd->dateTime();
@@ -154,15 +154,28 @@ void MyDeviceService::slotRefresh()
     guaranteeFilter->setEnabled(false);
     refreshButton->setEnabled(false);
 
-    // Take fake delay
-    MainWindow::current->delayUI(2000);
-
     QJsonObject request;
     request["rangeStart"] = dtStart.toString(Qt::ISODate);
     request["rangeEnd"] = dtEnd.toString(Qt::ISODate);
     request["showFlag"] = 0x3;
 
-    MainWindow::current->network.pullServiceUUID(uuid(), request, ServiceOperation::Get);
+    Network &session = MainWindow::current->network;
+    if (!session.isAuthed())
+    {
+        updateDeviceList({}, false);
+        return;
+    }
+    auto *network = new Network(session);
+    network->setParent(this);
+    network->setTimeout(AppSetting::networkTimeout());
+    deviceListRequest = network;
+    connect(network, &Network::sPullServiceUUID, this,
+            [this, network](const QJsonObject &response, const QString &, ServiceOperation, bool ok) {
+                deviceListRequest = nullptr;
+                network->deleteLater();
+                updateDeviceList(response, ok);
+            });
+    network->pullServiceUUID(uuid(), request, ServiceOperation::Get);
 }
 
 class DeviceSortItem : public QStandardItem
@@ -353,10 +366,10 @@ void MyDeviceService::fillMyDevicesPage()
     table->setSortingEnabled(true);
 }
 
-void MyDeviceService::slotPullMyDeviceList(const QJsonObject responce, const QString guid, ServiceOperation so, bool ok)
+void MyDeviceService::updateDeviceList(const QJsonObject &response, bool ok)
 {
     QList<DeviceItemInfo> actual {}, expired {};
-    if (ok && !responce.isEmpty() && responce["actual"].isArray() && responce["expired"].isArray())
+    if (ok && response["actual"].isArray() && response["expired"].isArray())
     {
         std::function<DeviceItemInfo(const QJsonObject &)> convertToObj = [](const QJsonObject &obj) {
             DeviceItemInfo dit;
@@ -374,14 +387,14 @@ void MyDeviceService::slotPullMyDeviceList(const QJsonObject responce, const QSt
             return dit;
         };
 
-        QJsonArray arr = responce["actual"].toArray();
+        QJsonArray arr = response["actual"].toArray();
         for (auto iter = arr.begin(); iter != arr.end(); ++iter)
         {
             actual << convertToObj(iter->toObject());
             actual.last().serverQuarantee = 1;
         }
 
-        arr = responce["expired"].toArray();
+        arr = response["expired"].toArray();
         for (auto iter = arr.begin(); iter != arr.end(); ++iter)
         {
             expired << convertToObj(iter->toObject());
@@ -460,11 +473,6 @@ bool MyDeviceService::start()
 
     guaranteeFilter->setChecked(true);
 
-    QObject::disconnect(
-        &MainWindow::current->network, &Network::sPullServiceUUID, this, &MyDeviceService::slotPullMyDeviceList);
-    QObject::connect(
-        &MainWindow::current->network, &Network::sPullServiceUUID, this, &MyDeviceService::slotPullMyDeviceList);
-
     QObject::disconnect(refreshButton, &QPushButton::clicked, this, &MyDeviceService::slotRefresh);
     QObject::connect(refreshButton, &QPushButton::clicked, this, &MyDeviceService::slotRefresh);
     QObject::disconnect(guaranteeFilter, &QCheckBox::clicked, this, &MyDeviceService::slotQuaranteeUpdate);
@@ -475,6 +483,12 @@ bool MyDeviceService::start()
 
 void MyDeviceService::stop()
 {
+    if (deviceListRequest)
+    {
+        deviceListRequest->disconnect(this);
+        deviceListRequest->deleteLater();
+        deviceListRequest = nullptr;
+    }
     mInternalData = 0;
     actual.reset();
     expired.reset();
