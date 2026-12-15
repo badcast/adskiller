@@ -84,7 +84,9 @@ ServiceTileButton::ServiceTileButton(
     m_btnHelp = new QPushButton(QString::fromUtf8("(?) Что это?"), this);
     m_btnHelp->setObjectName(QStringLiteral("serviceHelpBtn"));
     m_btnHelp->setCursor(Qt::PointingHandCursor);
-    m_btnHelp->setFocusPolicy(Qt::NoFocus);
+    setAccessibleName(title);
+    setToolTip(title);
+    m_btnHelp->setFocusPolicy(Qt::TabFocus);
     m_btnHelp->setStyleSheet(QStringLiteral(
         "QPushButton#serviceHelpBtn {"
         "    background-color: transparent;"
@@ -98,7 +100,7 @@ ServiceTileButton::ServiceTileButton(
         "    min-height: 20px;"
         "    max-height: 22px;"
         "}"
-        "QPushButton#serviceHelpBtn:hover {"
+        "QPushButton#serviceHelpBtn:focus, QPushButton#serviceHelpBtn:hover {"
         "    background-color: rgba(0, 113, 227, 0.12);"
         "}"
         "QPushButton#serviceHelpBtn:pressed {"
@@ -115,26 +117,8 @@ ServiceTileButton::ServiceTileButton(
     m_btnHelp->show();
     m_btnHelp->raise();
 
-    m_rippleAnim = new QVariantAnimation(this);
-    m_rippleAnim->setDuration(380);
-    m_rippleAnim->setStartValue(0.0);
-    m_rippleAnim->setEndValue(1.0);
-    m_rippleAnim->setEasingCurve(QEasingCurve::OutCubic);
-    connect(m_rippleAnim, &QVariantAnimation::valueChanged, this, [this](const QVariant &val) {
-        m_rippleProgress = val.toReal();
-        const qreal maxR = qMax(width(), height()) * 1.35;
-        m_rippleRadius = m_rippleProgress * maxR;
-        m_rippleOpacity = 0.40 * (1.0 - m_rippleProgress);
-        update();
-    });
-    connect(m_rippleAnim, &QVariantAnimation::finished, this, [this]() {
-        m_rippleRadius = 0.0;
-        m_rippleOpacity = 0.0;
-        update();
-    });
-
     m_clickAnim = new QVariantAnimation(this);
-    m_clickAnim->setDuration(1000);
+    m_clickAnim->setDuration(180);
     m_clickAnim->setStartValue(0.0);
     m_clickAnim->setEndValue(1.0);
     m_clickAnim->setEasingCurve(QEasingCurve::OutCubic);
@@ -160,6 +144,8 @@ void ServiceTileButton::setTitle(const QString &title)
 {
     m_title = title;
     m_details.title = title;
+    setAccessibleName(title);
+    setToolTip(title);
     update();
 }
 
@@ -328,15 +314,6 @@ void ServiceTileButton::mousePressEvent(QMouseEvent *event)
     }
     if (m_isLaunching || s_isAnyLaunching || !m_serviceActive || m_tier == Tier::Disabled)
         return;
-    m_pressPos = event->pos();
-    if (isEnabled())
-    {
-        m_rippleAnim->stop();
-        m_rippleProgress = 0.0;
-        m_rippleRadius = 15.0;
-        m_rippleOpacity = 0.45;
-        m_rippleAnim->start();
-    }
     QPushButton::mousePressEvent(event);
 }
 
@@ -441,14 +418,6 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     // Soft press feedback, clipped to the card
     painter.save();
     painter.setClipPath(cardPath);
-    if (m_rippleOpacity > 0.01)
-    {
-        QColor c = accent;
-        c.setAlphaF(qBound<qreal>(0.0, m_rippleOpacity * 0.28, 0.2));
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(c);
-        painter.drawEllipse(m_pressPos, int(m_rippleRadius), int(m_rippleRadius));
-    }
     if (m_clickProgress > 0.0)
     {
         QColor c = accent;
@@ -457,24 +426,21 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     }
     painter.restore();
 
-    painter.setPen(QPen(border, 1));
+    if (hasFocus())
+        border = dark ? QColor(0x4d, 0xa3, 0xff) : accent;
+    painter.setPen(QPen(border, hasFocus() ? 2 : 1));
     painter.setBrush(Qt::NoBrush);
     painter.drawPath(cardPath);
 
-    // 2. Icon on a rounded plate
+    // 2. Service icon
     const int plateSize = 48;
     const QRect plateRect(14, (h - plateSize) / 2, plateSize, plateSize);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(dark ? QColor(0x1c, 0x1c, 0x1e) : QColor(0xf5, 0xf5, 0xf7));
-    painter.drawRoundedRect(plateRect, 12, 12);
-    painter.setBrush(Qt::NoBrush);
-
     const QRect iconRect = plateRect.adjusted(8, 8, -8, -8);
     painter.setOpacity(enabled ? 1.0 : 0.4);
     icon().paint(&painter, iconRect);
     painter.setOpacity(1.0);
 
-    // 3. Flags (NEW / BETA) as small flat capsules in the top-right corner
+    // 3. Release status in the top-right corner
     struct Flag
     {
         QString text;
@@ -485,8 +451,8 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     {
         const bool hasNew = (static_cast<int>(m_flag) & static_cast<int>(ServiceFlag::New)) != 0;
         const bool hasBeta = (static_cast<int>(m_flag) & static_cast<int>(ServiceFlag::Beta)) != 0;
-        const QColor red(0xff, 0x3b, 0x30);
-        const QColor orange(0xff, 0x95, 0x00);
+        const QColor red(dark ? "#ff7670" : "#b42318");
+        const QColor orange(dark ? "#ffb340" : "#935000");
         if (hasNew)
             flags.append({QStringLiteral("NEW"), red});
         if (hasBeta)
@@ -508,11 +474,8 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     {
         const int fw = ffm.horizontalAdvance(flags[i].text) + 14;
         const QRect r(flagsRight - fw, 10, fw, 16);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(flags[i].color);
-        painter.drawRoundedRect(r, 8, 8);
         painter.setFont(flagFont);
-        painter.setPen(Qt::white);
+        painter.setPen(flags[i].color);
         painter.drawText(r, Qt::AlignCenter, flags[i].text);
         flagsRight -= fw + 4;
         flagsWidth += fw + 4;
@@ -542,7 +505,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
         badgeFont.setWeight(QFont::DemiBold);
         const QFontMetrics bfm(badgeFont);
         const int badgeH = 20;
-        const int maxPillW = qMax(40, w - textX - 104);
+        const int maxPillW = qMax(44, w - textX - 104);
         const int pillW = qBound(44, bfm.horizontalAdvance(m_badgeText) + 18, maxPillW);
         const QRect pillRect(textX, h - badgeH - 12, pillW, badgeH);
         painter.setPen(Qt::NoPen);

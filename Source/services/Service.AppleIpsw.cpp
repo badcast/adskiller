@@ -43,13 +43,13 @@ static QString formatFileSize(qint64 bytes)
     return QString("%1 МБ").arg(mb, 0, 'f', 1);
 }
 
-static QScrollArea *createMetroScrollArea(QWidget *contentWidget, QWidget *parent = nullptr)
+static QScrollArea *createWizardScrollArea(QWidget *contentWidget, QWidget *parent = nullptr)
 {
     QScrollArea *scroll = new QScrollArea(parent);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scroll->setSizeAdjustPolicy(QAbstractScrollArea::AdjustIgnored);
     scroll->setWidgetResizable(true);
     scroll->setWidget(contentWidget);
     return scroll;
@@ -531,18 +531,18 @@ void AppleIpswWidget::stopDeviceDetection()
 
 void AppleIpswWidget::setupUi()
 {
-    // Modern Midnight Obsidian Styling (Flat, Sharp, Cyber/Metro Zero-Radius Palette)
+    // Local roles use the shared light and dark theme mapping.
     setStyleSheet(
         "AppleIpswWidget, QWidget#ipswMainContainer { background-color: #0A0E1A; color: #F8FAFC; font-family: "
         "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; }"
-        "QSplitter::handle { background-color: #1E293B; width: 3px; }"
-        "QTabWidget::pane { border: 1px solid #1E293B; background-color: #0F172A; border-radius: 0px; }"
+        "QSplitter::handle { background-color: #1E293B; width: 4px; }"
+        "QTabWidget::pane { border: 1px solid #1E293B; background-color: #0F172A; border-radius: 8px; }"
         "QTabBar::tab { background-color: #0B101D; color: #94A3B8; padding: 8px 18px; border: 1px solid #1E293B; "
         "border-bottom: none; font-weight: 600; font-size: 12px; }"
         "QTabBar::tab:selected { background-color: #0F172A; color: #38BDF8; border-top: 2px solid #38BDF8; }"
         "QTabBar::tab:hover:!selected { background-color: #141C2E; color: #FFFFFF; }"
         "QComboBox { background-color: #070A12; border: 1px solid #1E293B; color: #F8FAFC; padding: 6px 28px 6px 12px; "
-        "font-size: 12px; font-weight: 600; border-radius: 0px; min-height: 22px; }"
+        "font-size: 12px; font-weight: 600; border-radius: 8px; min-height: 22px; }"
         "QComboBox:hover { border-color: #38BDF8; background-color: #0B101D; }"
         "QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; border: none; width: 26px; "
         "background: #141C2E; }"
@@ -551,17 +551,18 @@ void AppleIpswWidget::setupUi()
         "QComboBox QAbstractItemView { background-color: #0F172A; border: 1px solid #1E293B; color: #F8FAFC; "
         "selection-background-color: #0284C7; selection-color: #FFFFFF; outline: none; }"
         "QLineEdit { background-color: #070A12; border: 1px solid #1E293B; color: #F8FAFC; padding: 6px 10px; "
-        "font-size: 12px; border-radius: 0px; }"
+        "font-size: 12px; border-radius: 8px; }"
         "QLineEdit:hover { border-color: #334155; }"
         "QLineEdit:focus { border: 1px solid #38BDF8; background-color: #0B101D; }"
-        "QTableWidget { background-color: #0B101D; border: 1px solid #1E293B; gridline-color: #1E293B; "
-        "selection-background-color: #0284C7; selection-color: #FFFFFF; border-radius: 0px; }"
-        "QHeaderView::section { background-color: #0F172A; color: #94A3B8; padding: 7px 10px; border: 1px solid "
-        "#1E293B; font-weight: bold; border-radius: 0px; }"
+        "QTableWidget { background-color: #0F172A; alternate-background-color: palette(alternate-base); border: 1px solid #1E293B; "
+        "selection-background-color: #0284C7; selection-color: #FFFFFF; border-radius: 8px; }"
+        "QHeaderView::section { background-color: #0F172A; color: #94A3B8; padding: 7px 10px; border: none; border-bottom: 1px solid "
+        "#1E293B; font-weight: 600; }"
         "QPushButton { background-color: #0F172A; border: 1px solid #1E293B; color: #F8FAFC; padding: 7px 16px; "
-        "border-radius: 0px; font-weight: 600; }"
+        "border-radius: 8px; font-weight: 600; }"
         "QPushButton:hover { background-color: #1E293B; border-color: #38BDF8; color: #FFFFFF; }"
-        "QPushButton:pressed { background-color: #0284C7; }"
+        "QPushButton:focus { outline: 2px solid #38BDF8; outline-offset: -2px; }"
+        "QPushButton:pressed { background-color: #1E293B; }"
         "QPushButton:disabled { background-color: #070A12; color: #475569; border-color: #1E293B; }"
         "QRadioButton { spacing: 8px; color: #F8FAFC; font-weight: 500; font-size: 12px; }"
         "QRadioButton::indicator { width: 15px; height: 15px; border: 2px solid #475569; background: transparent; "
@@ -569,33 +570,38 @@ void AppleIpswWidget::setupUi()
         "QRadioButton::indicator:checked { background-color: #38BDF8; border-color: #38BDF8; }"
         "QCheckBox { spacing: 8px; color: #F8FAFC; font-weight: 500; }"
         "QCheckBox::indicator { width: 15px; height: 15px; border: 1px solid #334155; background: #070A12; "
-        "border-radius: 0px; }"
+        "border-radius: 8px; }"
         "QCheckBox::indicator:checked { background-color: #0284C7; border-color: #38BDF8; image: "
         "url(:/resources/checkbox-checked); }"
         "QProgressBar { background-color: #070A12; border: 1px solid #1E293B; text-align: center; color: #F8FAFC; "
-        "font-weight: bold; border-radius: 0px; height: 22px; }"
-        "QProgressBar::chunk { background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0284C7, stop:1 "
-        "#38BDF8); }"
+        "font-weight: bold; border-radius: 8px; height: 22px; }"
+        "QProgressBar::chunk { background-color: #0284C7; border-radius: 5px; }"
         "QTextEdit { background-color: #070A12; border: 1px solid #1E293B; color: #E2E8F0; font-family: 'Consolas', "
-        "'Courier New', monospace; font-size: 11.5px; border-radius: 0px; }"
+        "'Courier New', monospace; font-size: 11.5px; border-radius: 8px; }"
         "QScrollBar:vertical { background-color: #070A12; width: 8px; margin: 0px; border: none; }"
-        "QScrollBar::handle:vertical { background-color: #1E293B; min-height: 24px; border-radius: 0px; }"
+        "QScrollBar::handle:vertical { background-color: #1E293B; min-height: 24px; border-radius: 8px; }"
         "QScrollBar::handle:vertical:hover { background-color: #38BDF8; }"
         "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; background: none; }"
         "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }");
 
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(14, 10, 14, 14);
-    mainLayout->setSpacing(10);
+    mainLayout->setContentsMargins(16, 12, 16, 16);
+    mainLayout->setSpacing(12);
 
     // =========================================================
     // Top Obsidian Header Bar with Studio Branding & Mode Switcher
     // =========================================================
     QWidget *headerWidget = new QWidget(this);
-    headerWidget->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; border-radius: 0px;");
-    QHBoxLayout *headerLayout = new QHBoxLayout(headerWidget);
-    headerLayout->setContentsMargins(14, 10, 14, 10);
-    headerLayout->setSpacing(14);
+    headerWidget->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; border-radius: 8px;");
+    auto *headerBody = new QVBoxLayout(headerWidget);
+    headerBody->setContentsMargins(14, 10, 14, 10);
+    headerBody->setSpacing(10);
+    auto *headerLayout = new QHBoxLayout();
+    headerLayout->setSpacing(12);
+    headerBody->addLayout(headerLayout);
+    auto *headerActions = new QHBoxLayout();
+    headerActions->setSpacing(10);
+    headerBody->addLayout(headerActions);
 
     QLabel *lblAppleIcon = new QLabel(headerWidget);
     QIcon iconApple(":/svg/apple");
@@ -621,16 +627,16 @@ void AppleIpswWidget::setupUi()
     headerTitleLayout->addWidget(headerSubtitle);
     headerLayout->addLayout(headerTitleLayout);
 
-    headerLayout->addSpacing(16);
+    headerLayout->addStretch();
 
     // Segmented Mode Switcher (Pill Style)
     QWidget *modeBtnBox = new QWidget(headerWidget);
-    modeBtnBox->setStyleSheet("background: #070A12; border: 1px solid #1E293B; border-radius: 0px; padding: 2px;");
+    modeBtnBox->setStyleSheet("background: #070A12; border: 1px solid #1E293B; border-radius: 8px; padding: 2px;");
     QHBoxLayout *modeBtnLayout = new QHBoxLayout(modeBtnBox);
     modeBtnLayout->setContentsMargins(2, 2, 2, 2);
     modeBtnLayout->setSpacing(4);
 
-    m_btnModeSimple = new QPushButton(QString::fromUtf8("⚡ МАСТЕР (Рекомендуется)"), modeBtnBox);
+    m_btnModeSimple = new QPushButton(QString::fromUtf8("Мастер"), modeBtnBox);
     m_btnModeSimple->setObjectName(QStringLiteral("ipswBtnModeSimple"));
     m_btnModeSimple->setCursor(Qt::PointingHandCursor);
     m_btnModeSimple->setStyleSheet(
@@ -639,7 +645,7 @@ void AppleIpswWidget::setupUi()
     connect(m_btnModeSimple, &QPushButton::clicked, this, [this]() { onSwitchMode(0); });
     modeBtnLayout->addWidget(m_btnModeSimple);
 
-    m_btnModeAdvanced = new QPushButton(QString::fromUtf8("🛠 ЭКСПЕРТНЫЙ РЕЖИМ"), modeBtnBox);
+    m_btnModeAdvanced = new QPushButton(QString::fromUtf8("Экспертный режим"), modeBtnBox);
     m_btnModeAdvanced->setObjectName(QStringLiteral("ipswBtnModeAdvanced"));
     m_btnModeAdvanced->setCursor(Qt::PointingHandCursor);
     m_btnModeAdvanced->setStyleSheet(
@@ -648,8 +654,8 @@ void AppleIpswWidget::setupUi()
     connect(m_btnModeAdvanced, &QPushButton::clicked, this, [this]() { onSwitchMode(1); });
     modeBtnLayout->addWidget(m_btnModeAdvanced);
 
-    headerLayout->addWidget(modeBtnBox);
-    headerLayout->addStretch();
+    headerActions->addWidget(modeBtnBox);
+    headerActions->addStretch();
 
     // Top Header Device Pill
     m_lblHeaderDevicePill = new QLabel(headerWidget);
@@ -657,9 +663,9 @@ void AppleIpswWidget::setupUi()
         "background: rgba(148, 163, 184, 0.08); color: #94A3B8; border: 1px solid #1E293B; padding: 5px 12px; "
         "font-weight: 600; font-size: 11.5px;");
     m_lblHeaderDevicePill->setText(QString::fromUtf8("○ Устройство не подключено"));
-    headerLayout->addWidget(m_lblHeaderDevicePill);
+    headerActions->addWidget(m_lblHeaderDevicePill);
 
-    m_btnRefreshDevice = new QPushButton(QString::fromUtf8("🔄 Опросить USB"), headerWidget);
+    m_btnRefreshDevice = new QPushButton(QString::fromUtf8("Проверить USB"), headerWidget);
     m_btnRefreshDevice->setObjectName(QStringLiteral("ipswBtnRefreshDevice"));
     m_btnRefreshDevice->setCursor(Qt::PointingHandCursor);
     m_btnRefreshDevice->setIcon(ThemeManager::icon(":/svg/refresh-cw"));
@@ -668,7 +674,7 @@ void AppleIpswWidget::setupUi()
         "background-color: #141C2E; border: 1px solid #1E293B; color: #F8FAFC; padding: 6px 12px; font-weight: 600; "
         "font-size: 11.5px;");
     connect(m_btnRefreshDevice, &QPushButton::clicked, this, &AppleIpswWidget::scanDevices);
-    headerLayout->addWidget(m_btnRefreshDevice);
+    headerActions->addWidget(m_btnRefreshDevice);
 
     mainLayout->addWidget(headerWidget);
 
@@ -722,7 +728,7 @@ void AppleIpswWidget::updateSimpleStepPills(int step)
                        "padding: 7px 12px; font-size: 11.5px;";
     auto styleCompleted = "background-color: #064E3B; color: #34D399; font-weight: bold; border: 1px solid #059669; "
                           "padding: 7px 12px; font-size: 11.5px;";
-    auto stylePending = "background-color: #0F172A; color: #64748B; font-weight: 600; border: 1px solid #1E293B; "
+    auto stylePending = "background-color: transparent; color: #94A3B8; font-weight: 600; border: none; "
                         "padding: 7px 12px; font-size: 11.5px;";
 
     if (step == 0)
@@ -791,7 +797,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s1Layout->setSpacing(12);
 
     QWidget *s1Card = new QWidget(step1);
-    s1Card->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; padding: 18px; border-radius: 0px;");
+    s1Card->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QVBoxLayout *s1CardLayout = new QVBoxLayout(s1Card);
     s1CardLayout->setSpacing(14);
 
@@ -862,7 +868,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     // Tips Box
     QWidget *hintBox = new QWidget(s1Card);
-    hintBox->setStyleSheet("background-color: #070A12; border-left: 3px solid #38BDF8; padding: 12px;");
+    hintBox->setStyleSheet("background-color: #070A12; border: none; border-radius: 10px;");
     QVBoxLayout *hintLayout = new QVBoxLayout(hintBox);
     hintLayout->setSpacing(6);
 
@@ -900,7 +906,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     QHBoxLayout *s1Bar = new QHBoxLayout();
     s1Bar->addStretch();
 
-    QPushButton *btnManualRefresh = new QPushButton(QString::fromUtf8("🔄 Проверить подключение USB"), step1);
+    QPushButton *btnManualRefresh = new QPushButton(QString::fromUtf8("Проверить подключение USB"), step1);
     btnManualRefresh->setObjectName(QStringLiteral("ipswBtnManualRefreshUSB"));
     btnManualRefresh->setCursor(Qt::PointingHandCursor);
     btnManualRefresh->setIcon(ThemeManager::icon(":/svg/refresh-cw"));
@@ -924,7 +930,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s1Layout->addLayout(s1Bar);
     s1Layout->addStretch(1);
 
-    QScrollArea *s1Scroll = createMetroScrollArea(step1, m_simpleStepStack);
+    QScrollArea *s1Scroll = createWizardScrollArea(step1, m_simpleStepStack);
     m_simpleStepStack->addWidget(s1Scroll);
 
     // -------------------------------------------------------------
@@ -936,7 +942,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s2Layout->setSpacing(12);
 
     QWidget *s2Card = new QWidget(step2);
-    s2Card->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; padding: 18px; border-radius: 0px;");
+    s2Card->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QVBoxLayout *s2CardLayout = new QVBoxLayout(s2Card);
     s2CardLayout->setSpacing(14);
 
@@ -1122,7 +1128,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s2Layout->addLayout(s2Bar);
     s2Layout->addStretch(1);
 
-    QScrollArea *s2Scroll = createMetroScrollArea(step2, m_simpleStepStack);
+    QScrollArea *s2Scroll = createWizardScrollArea(step2, m_simpleStepStack);
     m_simpleStepStack->addWidget(s2Scroll);
 
     // -------------------------------------------------------------
@@ -1134,7 +1140,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s3Layout->setSpacing(12);
 
     QWidget *s3Card = new QWidget(step3);
-    s3Card->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; padding: 22px; border-radius: 0px;");
+    s3Card->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; padding: 22px; border-radius: 8px;");
     QVBoxLayout *s3CardLayout = new QVBoxLayout(s3Card);
     s3CardLayout->setSpacing(16);
 
@@ -1204,7 +1210,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s3Layout->addLayout(s3Bar);
     s3Layout->addStretch(1);
 
-    QScrollArea *s3Scroll = createMetroScrollArea(step3, m_simpleStepStack);
+    QScrollArea *s3Scroll = createWizardScrollArea(step3, m_simpleStepStack);
     m_simpleStepStack->addWidget(s3Scroll);
 
     layout->addWidget(m_simpleStepStack, 1);
@@ -1226,35 +1232,35 @@ void AppleIpswWidget::updateAdvStepPills(int step)
                        "padding: 7px 12px; font-size: 11.5px;";
     auto styleCompleted = "background-color: #064E3B; color: #34D399; font-weight: bold; border: 1px solid #059669; "
                           "padding: 7px 12px; font-size: 11.5px;";
-    auto stylePending = "background-color: #0F172A; color: #64748B; font-weight: 600; border: 1px solid #1E293B; "
+    auto stylePending = "background-color: transparent; color: #94A3B8; font-weight: 600; border: none; "
                         "padding: 7px 12px; font-size: 11.5px;";
 
     if (step == 0)
     {
         m_lblAdvPill1->setStyleSheet(styleActive);
-        m_lblAdvPill1->setText(QString::fromUtf8("1. КАТАЛОГ & ХРАНИЛИЩЕ"));
+        m_lblAdvPill1->setText(QString::fromUtf8("1. Каталог и хранилище"));
         m_lblAdvPill2->setStyleSheet(stylePending);
-        m_lblAdvPill2->setText(QString::fromUtf8("2. ТОНКАЯ НАСТРОЙКА"));
+        m_lblAdvPill2->setText(QString::fromUtf8("2. Настройка"));
         m_lblAdvPill3->setStyleSheet(stylePending);
-        m_lblAdvPill3->setText(QString::fromUtf8("3. ДИАГНОСТИКА & ТЕРМИНАЛ"));
+        m_lblAdvPill3->setText(QString::fromUtf8("3. Диагностика и журнал"));
     }
     else if (step == 1)
     {
         m_lblAdvPill1->setStyleSheet(styleCompleted);
-        m_lblAdvPill1->setText(QString::fromUtf8("✔ 1. КАТАЛОГ & ХРАНИЛИЩЕ"));
+        m_lblAdvPill1->setText(QString::fromUtf8("✔ 1. Каталог и хранилище"));
         m_lblAdvPill2->setStyleSheet(styleActive);
-        m_lblAdvPill2->setText(QString::fromUtf8("2. ТОНКАЯ НАСТРОЙКА"));
+        m_lblAdvPill2->setText(QString::fromUtf8("2. Настройка"));
         m_lblAdvPill3->setStyleSheet(stylePending);
-        m_lblAdvPill3->setText(QString::fromUtf8("3. ДИАГНОСТИКА & ТЕРМИНАЛ"));
+        m_lblAdvPill3->setText(QString::fromUtf8("3. Диагностика и журнал"));
     }
     else
     {
         m_lblAdvPill1->setStyleSheet(styleCompleted);
-        m_lblAdvPill1->setText(QString::fromUtf8("✔ 1. КАТАЛОГ & ХРАНИЛИЩЕ"));
+        m_lblAdvPill1->setText(QString::fromUtf8("✔ 1. Каталог и хранилище"));
         m_lblAdvPill2->setStyleSheet(styleCompleted);
-        m_lblAdvPill2->setText(QString::fromUtf8("✔ 2. ТОНКАЯ НАСТРОЙКА"));
+        m_lblAdvPill2->setText(QString::fromUtf8("✔ 2. Настройка"));
         m_lblAdvPill3->setStyleSheet(styleActive);
-        m_lblAdvPill3->setText(QString::fromUtf8("3. ДИАГНОСТИКА & ТЕРМИНАЛ"));
+        m_lblAdvPill3->setText(QString::fromUtf8("3. Диагностика и журнал"));
     }
 }
 
@@ -1271,9 +1277,9 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     spLayout->setContentsMargins(0, 0, 0, 0);
     spLayout->setSpacing(8);
 
-    m_lblAdvPill1 = new QLabel(QString::fromUtf8("1. КАТАЛОГ & ХРАНИЛИЩЕ"), stepPillBar);
-    m_lblAdvPill2 = new QLabel(QString::fromUtf8("2. ТОНКАЯ НАСТРОЙКА"), stepPillBar);
-    m_lblAdvPill3 = new QLabel(QString::fromUtf8("3. ДИАГНОСТИКА & ТЕРМИНАЛ"), stepPillBar);
+    m_lblAdvPill1 = new QLabel(QString::fromUtf8("1. Каталог и хранилище"), stepPillBar);
+    m_lblAdvPill2 = new QLabel(QString::fromUtf8("2. Настройка"), stepPillBar);
+    m_lblAdvPill3 = new QLabel(QString::fromUtf8("3. Диагностика и журнал"), stepPillBar);
 
     m_lblAdvPill1->setAlignment(Qt::AlignCenter);
     m_lblAdvPill2->setAlignment(Qt::AlignCenter);
@@ -1295,7 +1301,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a1Layout->setSpacing(10);
 
     m_tabWidget = new QTabWidget(advStep1);
-    m_tabWidget->setMinimumHeight(480);
+    m_tabWidget->setMinimumHeight(330);
 
     // Tab 1: Catalog
     QWidget *tabCatalog = new QWidget(m_tabWidget);
@@ -1340,7 +1346,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     filterRow->addStretch();
 
-    m_btnSelectLocal = new QPushButton(QString::fromUtf8("📂 Импорт .ipsw..."), tabCatalog);
+    m_btnSelectLocal = new QPushButton(QString::fromUtf8("Импорт .ipsw…"), tabCatalog);
     m_btnSelectLocal->setObjectName(QStringLiteral("ipswBtnSelectLocal"));
     m_btnSelectLocal->setCursor(Qt::PointingHandCursor);
     m_btnSelectLocal->setIcon(ThemeManager::icon(":/svg/folder"));
@@ -1362,6 +1368,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
         QString::fromUtf8("Файл прошивки не выбран. Выберите версию из таблицы или укажите локальный файл."), selFwBox);
     m_lblSelectedIpsw->setObjectName(QStringLiteral("ipswLblSelectedIpsw"));
     m_lblSelectedIpsw->setStyleSheet("color: #38BDF8; font-size: 11.5px;");
+    m_lblSelectedIpsw->setWordWrap(true);
     sfbLayout->addWidget(m_lblSelectedIpsw);
 
     // Advanced Checksum Card
@@ -1420,6 +1427,9 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     m_firmwareTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
     m_firmwareTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
     m_firmwareTable->verticalHeader()->setVisible(false);
+    m_firmwareTable->setShowGrid(false);
+    m_firmwareTable->setAlternatingRowColors(true);
+    m_firmwareTable->verticalHeader()->setDefaultSectionSize(36);
     m_firmwareTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_firmwareTable->setSelectionMode(QAbstractItemView::SingleSelection);
     connect(m_firmwareTable, &QTableWidget::cellDoubleClicked, this, &AppleIpswWidget::onFirmwareSelected);
@@ -1487,6 +1497,9 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     m_localFirmwareTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
     m_localFirmwareTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
     m_localFirmwareTable->verticalHeader()->setVisible(false);
+    m_localFirmwareTable->setShowGrid(false);
+    m_localFirmwareTable->setAlternatingRowColors(true);
+    m_localFirmwareTable->verticalHeader()->setDefaultSectionSize(36);
     m_localFirmwareTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_localFirmwareTable->setSelectionMode(QAbstractItemView::SingleSelection);
     tsLayout->addWidget(m_localFirmwareTable);
@@ -1509,7 +1522,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a1Layout->addLayout(a1Bar);
     a1Layout->addStretch(1);
 
-    QScrollArea *a1Scroll = createMetroScrollArea(advStep1, m_advancedStepStack);
+    QScrollArea *a1Scroll = createWizardScrollArea(advStep1, m_advancedStepStack);
     m_advancedStepStack->addWidget(a1Scroll);
 
     // -------------------------------------------------------------
@@ -1521,7 +1534,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a2Layout->setSpacing(12);
 
     QWidget *a2Card = new QWidget(advStep2);
-    a2Card->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; padding: 18px; border-radius: 0px;");
+    a2Card->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QVBoxLayout *a2CardLayout = new QVBoxLayout(a2Card);
     a2CardLayout->setSpacing(14);
 
@@ -1575,7 +1588,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a2CardLayout->addWidget(advModeBox);
 
     QWidget *advNoteBox = new QWidget(a2Card);
-    advNoteBox->setStyleSheet("background-color: #070A12; border-left: 3px solid #38BDF8; padding: 12px;");
+    advNoteBox->setStyleSheet("background-color: #070A12; border: none; border-radius: 10px;");
     QVBoxLayout *anbLayout = new QVBoxLayout(advNoteBox);
     anbLayout->setSpacing(6);
 
@@ -1618,7 +1631,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a2Layout->addLayout(a2Bar);
     a2Layout->addStretch(1);
 
-    QScrollArea *a2Scroll = createMetroScrollArea(advStep2, m_advancedStepStack);
+    QScrollArea *a2Scroll = createWizardScrollArea(advStep2, m_advancedStepStack);
     m_advancedStepStack->addWidget(a2Scroll);
 
     // -------------------------------------------------------------
@@ -1635,7 +1648,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     // Left Panel: Hardware Control & Specs
     m_deviceCardWidget = new QWidget(splitter);
-    m_deviceCardWidget->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; border-radius: 0px;");
+    m_deviceCardWidget->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; border-radius: 8px;");
     QVBoxLayout *cardLayout = new QVBoxLayout(m_deviceCardWidget);
     cardLayout->setContentsMargins(16, 16, 16, 16);
     cardLayout->setSpacing(12);
@@ -1836,7 +1849,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a3Layout->addWidget(splitter);
     a3Layout->addStretch(1);
 
-    QScrollArea *a3Scroll = createMetroScrollArea(advStep3, m_advancedStepStack);
+    QScrollArea *a3Scroll = createWizardScrollArea(advStep3, m_advancedStepStack);
     m_advancedStepStack->addWidget(a3Scroll);
 
     layout->addWidget(m_advancedStepStack, 1);
@@ -3594,7 +3607,7 @@ void AppleIpswWidget::showBetaDisclaimer()
     dlg.setStyleSheet(QStringLiteral(
         "QDialog {"
         "    background-color: #0B1120;"
-        "    border: 1.5px solid #F59E0B;"
+        "    border: none;"
         "    color: #F8FAFC;"
         "    font-family: 'Segoe UI', -apple-system, sans-serif;"
         "}"
@@ -3603,17 +3616,17 @@ void AppleIpswWidget::showBetaDisclaimer()
         "    color: #CBD5E1;"
         "}"
         "QPushButton#btnAckDisclaimer {"
-        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #D97706, stop:1 #B45309);"
+        "    background: #B45309;"
         "    color: #FFFFFF;"
         "    border: 1px solid #F59E0B;"
-        "    border-radius: 0px;"
+        "    border-radius: 8px;"
         "    font-size: 12px;"
         "    font-weight: bold;"
         "    padding: 8px 24px;"
         "    min-height: 28px;"
         "}"
         "QPushButton#btnAckDisclaimer:hover {"
-        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F59E0B, stop:1 #D97706);"
+        "    background: #A14808;"
         "    border-color: #FDE047;"
         "}"
         "QPushButton#btnAckDisclaimer:pressed {"

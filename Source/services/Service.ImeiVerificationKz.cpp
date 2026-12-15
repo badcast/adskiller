@@ -35,28 +35,30 @@ void ImeiVerificationKzWidget::setupUi()
     centerCard->setStyleSheet(
         "QFrame {"
         "  background-color: #0F172A;"
-        "  border: 1px solid #1E293B;"
-        "  border-radius: 0px;"
-        "  padding: 40px 60px;"
+        "  border: none;"
+        "  border-radius: 16px;"
         "}");
     QVBoxLayout *cardLayout = new QVBoxLayout(centerCard);
-    cardLayout->setSpacing(16);
+    cardLayout->setContentsMargins(32, 28, 32, 28);
+    cardLayout->setSpacing(12);
     cardLayout->setAlignment(Qt::AlignCenter);
 
     // Warning icon from SVG
     m_iconLabel = new QLabel(centerCard);
-    m_iconLabel->setPixmap(ThemeManager::icon(":/svg/alert-triangle").pixmap(64, 64));
+    m_iconLabel->setPixmap(ThemeManager::icon(":/svg/alert-triangle").pixmap(36, 36));
     m_iconLabel->setAlignment(Qt::AlignCenter);
     cardLayout->addWidget(m_iconLabel);
 
     // Text: "Данный модуль находится в разработке."
     m_titleLabel = new QLabel(QString::fromUtf8("Данный модуль находится в разработке."), centerCard);
-    m_titleLabel->setStyleSheet("font-size: 18px; font-weight: 700; color: #F8FAFC; letter-spacing: 0.5px;");
+    m_titleLabel->setStyleSheet("font-size: 18px; font-weight: 700; color: #F8FAFC;");
+    m_titleLabel->setWordWrap(true);
     m_titleLabel->setAlignment(Qt::AlignCenter);
     cardLayout->addWidget(m_titleLabel);
 
     m_subLabel = new QLabel(QString::fromUtf8("Сервис IMEI Verification KZ временно недоступен."), centerCard);
     m_subLabel->setStyleSheet("font-size: 12px; color: #94A3B8;");
+    m_subLabel->setWordWrap(true);
     m_subLabel->setAlignment(Qt::AlignCenter);
     cardLayout->addWidget(m_subLabel);
 

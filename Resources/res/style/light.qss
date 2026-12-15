@@ -40,7 +40,7 @@ QLabel:disabled {
     color: #aeaeb2;
 }
 
-/* Base PushButtons (Metro Flat Default) */
+/* Base push buttons */
 QPushButton {
     background-color: #e8e8ed;
     color: #1d1d1f;
@@ -49,7 +49,6 @@ QPushButton {
     padding: 7px 16px;
     font-size: 12px;
     font-weight: 600;
-    outline: none;
 }
 
 QPushButton:hover {
@@ -60,6 +59,11 @@ QPushButton:hover {
 QPushButton:pressed {
     background-color: #d1d1d6;
     color: #1d1d1f;
+}
+
+QPushButton:focus {
+    outline: 2px solid #0071e3;
+    outline-offset: -2px;
 }
 
 QPushButton:disabled {
@@ -169,7 +173,6 @@ QComboBox QAbstractItemView {
     border-radius: 10px;
     selection-background-color: #0071e3;
     selection-color: #ffffff;
-    outline: none;
     padding: 4px;
 }
 
@@ -189,7 +192,6 @@ QTreeWidget {
     gridline-color: #e5e5ea;
     selection-background-color: #0071e3;
     selection-color: #ffffff;
-    outline: none;
 }
 
 QAbstractItemView::item:hover,
@@ -918,7 +920,7 @@ QPushButton#buttonAddCredits:pressed {
 }
 
 QPushButton#buttonAddVip {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #b45309, stop:0.5 #f59e0b, stop:1 #d97706);
+    background-color: #f59e0b;
     color: #000000;
     font-size: 11px;
     font-weight: 800;
@@ -928,7 +930,7 @@ QPushButton#buttonAddVip {
 }
 
 QPushButton#buttonAddVip:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #b45309, stop:0.5 #fbbf24, stop:1 #f59e0b);
+    background-color: #fbbf24;
     border-color: #b45309;
     color: #000000;
 }
@@ -1128,7 +1130,6 @@ QFrame#serviceContents {
 ServiceTileButton {
     background: transparent;
     border: none;
-    outline: none;
     padding: 0px;
     margin: 0px;
 }
@@ -1256,10 +1257,6 @@ QPushButton#malwareReRun:pressed {
  * ========================================== */
 QWidget#page_loader {
     background-color: #f5f5f7;
-    background-image: qradialgradient(cx: 0.5, cy: 0.45, radius: 0.8, fx: 0.5, fy: 0.45,
-                                      stop: 0 rgba(255, 255, 255, 0.7),
-                                      stop: 0.5 rgba(255, 255, 255, 0.9),
-                                      stop: 1 rgba(255, 255, 255, 1.0));
 }
 
 QFrame#frame_loader {
@@ -1488,7 +1485,6 @@ QComboBox#comboBoxSelectVIPDays QAbstractItemView {
     selection-background-color: #0071e3;
     selection-color: #ffffff;
     color: #1d1d1f;
-    outline: none;
     padding: 4px;
 }
 

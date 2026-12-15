@@ -166,7 +166,7 @@ void ApkManagerWidget::setupUi()
     btnInstall->setStyleSheet(
         "QPushButton { background-color: #0284C7; color: white; font-weight: bold; padding: 6px 14px; border: none; "
         "border-radius: 0px; }"
-        "QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0369A1, stop:1 #38BDF8); }");
+        "QPushButton:hover { background: #0369A1; }");
     connect(btnInstall, &QPushButton::clicked, this, &ApkManagerWidget::installApk);
 
     topBar->addWidget(m_searchEdit, 2);
@@ -345,7 +345,8 @@ void ApkManagerWidget::setupUi()
     m_overviewTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_overviewTable->verticalHeader()->setVisible(false);
     m_overviewTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_overviewTable->setShowGrid(true);
+    m_overviewTable->setShowGrid(false);
+    m_overviewTable->setAlternatingRowColors(true);
     overLayout->addWidget(m_overviewTable);
     m_tabs->addTab(tabOverview, ThemeManager::icon(":/svg/bar-chart"), "Обзор");
 

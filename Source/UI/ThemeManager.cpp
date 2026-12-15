@@ -833,26 +833,31 @@ QPalette ThemeManager::buildPalette(Theme theme)
     QPalette p;
     if (theme == Theme::Dark)
     {
-        p.setColor(QPalette::Window, QColor(10, 14, 26));
-        p.setColor(QPalette::WindowText, QColor(248, 250, 252));
-        p.setColor(QPalette::Base, QColor(7, 10, 18));
-        p.setColor(QPalette::AlternateBase, QColor(15, 23, 42));
-        p.setColor(QPalette::ToolTipBase, QColor(15, 23, 42));
-        p.setColor(QPalette::ToolTipText, QColor(248, 250, 252));
-        p.setColor(QPalette::Text, QColor(248, 250, 252));
-        p.setColor(QPalette::Button, QColor(15, 23, 42));
-        p.setColor(QPalette::ButtonText, QColor(248, 250, 252));
-        p.setColor(QPalette::BrightText, QColor(56, 189, 248));
-        p.setColor(QPalette::Link, QColor(56, 189, 248));
-        p.setColor(QPalette::Highlight, QColor(2, 132, 199));
-        p.setColor(QPalette::HighlightedText, QColor(255, 255, 255));
-        p.setColor(QPalette::PlaceholderText, QColor(100, 116, 139));
+        const QColor text(0xf5, 0xf5, 0xf7);
+        const QColor muted(0x98, 0x98, 0x9d);
+        const QColor accent(0x00, 0x71, 0xe3);
+        const QColor window(0x1c, 0x1c, 0x1e);
+        const QColor surface(0x2c, 0x2c, 0x2e);
+        p.setColor(QPalette::Window, window);
+        p.setColor(QPalette::WindowText, text);
+        p.setColor(QPalette::Base, surface);
+        p.setColor(QPalette::AlternateBase, window);
+        p.setColor(QPalette::ToolTipBase, surface);
+        p.setColor(QPalette::ToolTipText, text);
+        p.setColor(QPalette::Text, text);
+        p.setColor(QPalette::Button, surface);
+        p.setColor(QPalette::ButtonText, text);
+        p.setColor(QPalette::BrightText, accent);
+        p.setColor(QPalette::Link, accent);
+        p.setColor(QPalette::Highlight, accent);
+        p.setColor(QPalette::HighlightedText, Qt::white);
+        p.setColor(QPalette::PlaceholderText, muted);
 
-        p.setColor(QPalette::Disabled, QPalette::WindowText, QColor(71, 85, 105));
-        p.setColor(QPalette::Disabled, QPalette::Text, QColor(71, 85, 105));
-        p.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(71, 85, 105));
-        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(30, 41, 59));
-        p.setColor(QPalette::Disabled, QPalette::HighlightedText, QColor(71, 85, 105));
+        p.setColor(QPalette::Disabled, QPalette::WindowText, muted);
+        p.setColor(QPalette::Disabled, QPalette::Text, muted);
+        p.setColor(QPalette::Disabled, QPalette::ButtonText, muted);
+        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x38, 0x38, 0x3a));
+        p.setColor(QPalette::Disabled, QPalette::HighlightedText, muted);
     }
     else
     {

@@ -376,7 +376,7 @@ void FileManagerWidget::setupUi()
     m_btnDownload->setStyleSheet(
         "QPushButton { background-color: #0284C7; color: white; font-weight: bold; padding: 7px; border: none; "
         "border-radius: 0px; }"
-        "QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0369A1, stop:1 #38BDF8); }"
+        "QPushButton:hover { background: #0369A1; }"
         "QPushButton:disabled { background: #1E293B; color: #475569; }");
     connect(m_btnDownload, &QPushButton::clicked, this, &FileManagerWidget::downloadSelected);
     cardLayout->addWidget(m_btnDownload);

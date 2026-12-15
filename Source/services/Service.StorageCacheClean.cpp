@@ -556,7 +556,7 @@ void StorageCacheCleanWidget::setupUi()
 
     // ── 1. Top Header Card ──────────────────────────────────────────────────
     QFrame *headerFrame = new QFrame(this);
-    headerFrame->setStyleSheet("background-color: #141518; border: 1px solid #282B32; border-radius: 0px;");
+    headerFrame->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QHBoxLayout *headerLayout = new QHBoxLayout(headerFrame);
     headerLayout->setContentsMargins(16, 12, 16, 12);
     headerLayout->setSpacing(14);
@@ -566,7 +566,7 @@ void StorageCacheCleanWidget::setupUi()
     hdrIcon->setAlignment(Qt::AlignCenter);
     hdrIcon->setPixmap(
         QPixmap(":/svg/services/storage-clean").scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    hdrIcon->setStyleSheet("background-color: #0B1E38; border: 1px solid #0284C7; border-radius: 0px;");
+    hdrIcon->setStyleSheet("background-color: transparent; border: none;");
     headerLayout->addWidget(hdrIcon);
 
     QVBoxLayout *titleLayout = new QVBoxLayout();
@@ -598,7 +598,7 @@ void StorageCacheCleanWidget::setupUi()
     // ──── Left Column: Circular Visualizer Card ─────────────────────────────
     QFrame *leftFrame = new QFrame(this);
     leftFrame->setFixedWidth(340);
-    leftFrame->setStyleSheet("background-color: #141518; border: 1px solid #282B32; border-radius: 0px;");
+    leftFrame->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QVBoxLayout *leftLayout = new QVBoxLayout(leftFrame);
     leftLayout->setContentsMargins(16, 16, 16, 16);
     leftLayout->setSpacing(12);
@@ -691,7 +691,7 @@ void StorageCacheCleanWidget::setupUi()
 
     const auto createMetricCard = [](const QString &iconPath, const QString &title, QLabel *&valLabel) -> QFrame * {
         QFrame *card = new QFrame();
-        card->setStyleSheet("background-color: #141518; border: 1px solid #282B32; border-radius: 0px;");
+        card->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
         QHBoxLayout *lay = new QHBoxLayout(card);
         lay->setContentsMargins(14, 12, 14, 12);
         lay->setSpacing(12);
@@ -728,7 +728,7 @@ void StorageCacheCleanWidget::setupUi()
 
     // Live Execution Console
     QFrame *consoleFrame = new QFrame(this);
-    consoleFrame->setStyleSheet("background-color: #141518; border: 1px solid #282B32; border-radius: 0px;");
+    consoleFrame->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QVBoxLayout *consoleLayout = new QVBoxLayout(consoleFrame);
     consoleLayout->setContentsMargins(14, 12, 14, 12);
     consoleLayout->setSpacing(8);

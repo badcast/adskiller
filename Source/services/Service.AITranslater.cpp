@@ -38,7 +38,6 @@ static constexpr int AT_POLL_MAX = 120; // 8 minutes max
 static const QString AITT_STYLE_HEADER = "#at_header {"
                                          "  background-color: #0B1120;"
                                          "  border: 1px solid #1E293B;"
-                                         "  border-left: 4px solid #38BDF8;"
                                          "  border-radius: 0px;"
                                          "}";
 
@@ -278,7 +277,7 @@ void AITranslaterWidget::setupUi()
     m_lblStatus->setObjectName("at_statusbar");
     m_lblStatus->setStyleSheet(
         "font-size: 11px; color: #94A3B8; padding: 5px 10px;"
-        "background-color: #0B1120; border: 1px solid #1E293B; border-left: 3px solid #38BDF8; border-radius: 0px;");
+        "background-color: #0B1120; border: 1px solid #1E293B; border-radius: 0px;");
     m_lblStatus->setText(QString::fromUtf8("Готово к работе."));
     m_lblStatus->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     root->addWidget(m_lblStatus);
@@ -597,7 +596,7 @@ void AITranslaterWidget::setupDocumentPanel()
     QFrame *hintCard = new QFrame(inner);
     hintCard->setObjectName("at_card");
     hintCard->setStyleSheet(
-        "QFrame#at_card { background-color: #0B1120; border: 1px solid #1E293B; border-left: 3px solid #F59E0B; "
+        "QFrame#at_card { background-color: #0B1120; border: 1px solid #1E293B; "
         "border-radius: 0px; }");
     QVBoxLayout *hintVl = new QVBoxLayout(hintCard);
     hintVl->setContentsMargins(14, 10, 14, 10);
@@ -667,7 +666,8 @@ void AITranslaterWidget::setupQueuePanel()
     m_queueTable->verticalHeader()->setDefaultSectionSize(36);
     m_queueTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_queueTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_queueTable->setAlternatingRowColors(false);
+    m_queueTable->setAlternatingRowColors(true);
+    m_queueTable->setShowGrid(false);
     vl->addWidget(m_queueTable, 1);
 
     QLabel *queueHint = new QLabel(

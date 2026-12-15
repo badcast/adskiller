@@ -1321,7 +1321,7 @@ static QWidget *createServiceGroupDivider(
         layout->addWidget(iconLbl);
     }
 
-    // Quiet section header: primary text, small tinted counter and a hairline separator.
+    // Quiet section header: primary text, muted count and a hairline separator.
     Q_UNUSED(accentHex);
     QLabel *titleLbl = new QLabel(title, divider);
     titleLbl->setStyleSheet(
@@ -1330,8 +1330,7 @@ static QWidget *createServiceGroupDivider(
 
     QLabel *countBadge = new QLabel(QString::number(count), divider);
     countBadge->setStyleSheet(QStringLiteral(
-        "color: #94A3B8; font-size: 11px; font-weight: 600; background: #1E293B; "
-        "padding: 1px 8px; border-radius: 9px;"));
+        "color: #94A3B8; font-size: 11px; font-weight: 500; background: transparent;"));
     layout->addWidget(countBadge);
 
     QFrame *line = new QFrame(divider);

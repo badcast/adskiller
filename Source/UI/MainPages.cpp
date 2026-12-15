@@ -1193,28 +1193,6 @@ void MainWindow::setupPagesDesign()
             btnAddVip->setObjectName("buttonAddVip");
             btnAddVip->setCursor(Qt::PointingHandCursor);
             btnAddVip->setFixedHeight(26);
-            btnAddVip->setStyleSheet(QStringLiteral(
-                "QPushButton {"
-                "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FDE047, stop:0.5 #F59E0B, stop:1 "
-                "#D97706);"
-                "    color: #000000;"
-                "    font-size: 11px;"
-                "    font-weight: 800;"
-                "    border: 1px solid #FBBF24;"
-                "    border-radius: 0px;"
-                "    padding: 2px 10px;"
-                "}"
-                "QPushButton:hover {"
-                "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FEF08A, stop:0.5 #FBBF24, stop:1 "
-                "#F59E0B);"
-                "    border-color: #FDE047;"
-                "    color: #000000;"
-                "}"
-                "QPushButton:pressed {"
-                "    background: #D97706;"
-                "    border-color: #B45309;"
-                "    color: #000000;"
-                "}"));
             btnAddVip->setToolTip(QString::fromUtf8("Оформить или продлить VIP-статус"));
             topRow->addWidget(btnAddVip, 0, Qt::AlignRight | Qt::AlignVCenter);
 

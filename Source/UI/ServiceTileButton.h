@@ -182,12 +182,6 @@ private:
 
     QPoint m_mousePos;
     bool m_isHovered = false;
-    QPoint m_pressPos;
-    qreal m_rippleProgress = 0.0;
-    qreal m_rippleRadius = 0.0;
-    qreal m_rippleOpacity = 0.0;
-    QVariantAnimation *m_rippleAnim = nullptr;
-
     qreal m_clickProgress = 0.0;
     QVariantAnimation *m_clickAnim = nullptr;
 

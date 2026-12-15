@@ -185,6 +185,7 @@ void ContactFixerWidget::setupUi()
     titleLbl->setStyleSheet("font-size: 14px; font-weight: bold; color: #38BDF8;");
     QLabel *subtitleLbl = new QLabel(
         "Автоматическое форматирование телефонных номеров в телефонной книге vCard / Android", headerFrame);
+    subtitleLbl->setWordWrap(true);
     subtitleLbl->setStyleSheet("font-size: 11px; color: #64748B;");
     titleBox->addWidget(titleLbl);
     titleBox->addWidget(subtitleLbl);
@@ -248,7 +249,7 @@ void ContactFixerWidget::setupUi()
     m_btnOpenVcf->setStyleSheet(
         "QPushButton { background-color: #0284C7; color: #FFFFFF; font-weight: 600; font-size: 11.5px; border-radius: "
         "0px; padding: 3px 10px; height: 26px; min-height: 26px; max-height: 26px; border: none; }"
-        "QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0369A1, stop:1 #0284C7); }");
+        "QPushButton:hover { background: #0369A1; }");
     connect(m_btnOpenVcf, &QPushButton::clicked, this, &ContactFixerWidget::openVcfFile);
     actRow1->addWidget(m_btnOpenVcf);
 
@@ -273,9 +274,11 @@ void ContactFixerWidget::setupUi()
         "padding: 2px 8px; font-family: monospace; font-size: 11.5px; height: 26px; min-height: 26px; max-height: "
         "26px; min-width: 170px; }"
         "QLineEdit:focus { border-color: #38BDF8; }");
-    actRow1->addWidget(m_remotePathEdit);
+    actRow1->addWidget(m_remotePathEdit, 1);
+    actionVBox->addLayout(actRow1);
 
-    actRow1->addStretch(1);
+    auto *outputRow = new QHBoxLayout();
+    outputRow->setSpacing(8);
 
     m_btnSaveVcf = new QPushButton("Сохранить .vcf", actionFrame);
     m_btnSaveVcf->setIcon(ThemeManager::icon(":/svg/download"));
@@ -285,7 +288,7 @@ void ContactFixerWidget::setupUi()
         "0px; padding: 3px 10px; height: 26px; min-height: 26px; max-height: 26px; border: 1px solid #334155; }"
         "QPushButton:hover { background-color: #27354A; border-color: #38BDF8; color: #38BDF8; }");
     connect(m_btnSaveVcf, &QPushButton::clicked, this, &ContactFixerWidget::saveVcfFile);
-    actRow1->addWidget(m_btnSaveVcf);
+    outputRow->addWidget(m_btnSaveVcf);
 
     m_btnPushDevice = new QPushButton("Отправить на телефон", actionFrame);
     m_btnPushDevice->setIcon(ThemeManager::icon(":/svg/send"));
@@ -295,7 +298,7 @@ void ContactFixerWidget::setupUi()
         "0px; padding: 3px 10px; height: 26px; min-height: 26px; max-height: 26px; border: 1px solid #334155; }"
         "QPushButton:hover { background-color: #27354A; border-color: #38BDF8; color: #38BDF8; }");
     connect(m_btnPushDevice, &QPushButton::clicked, this, &ContactFixerWidget::pushToDevice);
-    actRow1->addWidget(m_btnPushDevice);
+    outputRow->addWidget(m_btnPushDevice);
 
     m_btnExportCsv = new QPushButton("Экспорт в CSV", actionFrame);
     m_btnExportCsv->setIcon(ThemeManager::icon(":/svg/clipboard"));
@@ -305,9 +308,10 @@ void ContactFixerWidget::setupUi()
         "0px; padding: 3px 8px; height: 26px; min-height: 26px; max-height: 26px; border: 1px solid #334155; }"
         "QPushButton:hover { color: #F8FAFC; border-color: #64748B; }");
     connect(m_btnExportCsv, &QPushButton::clicked, this, &ContactFixerWidget::exportCsv);
-    actRow1->addWidget(m_btnExportCsv);
+    outputRow->addWidget(m_btnExportCsv);
 
-    actionVBox->addLayout(actRow1);
+    outputRow->addStretch();
+    actionVBox->addLayout(outputRow);
 
     // Action Row 2: Format Rules & Search
     QHBoxLayout *actRow2 = new QHBoxLayout();
@@ -354,11 +358,9 @@ void ContactFixerWidget::setupUi()
     m_btnApplyFix->setStyleSheet(
         "QPushButton { background-color: #059669; color: #FFFFFF; font-weight: bold; font-size: 11.5px; border-radius: "
         "0px; padding: 3px 12px; height: 26px; min-height: 26px; max-height: 26px; border: none; }"
-        "QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #047857, stop:1 #059669); }");
+        "QPushButton:hover { background: #047857; }");
     connect(m_btnApplyFix, &QPushButton::clicked, this, &ContactFixerWidget::applyFixToAll);
     actRow2->addWidget(m_btnApplyFix);
-
-    actRow2->addStretch(1);
 
     m_searchEdit = new QLineEdit(actionFrame);
     m_searchEdit->setPlaceholderText("Поиск по имени или номеру...");
@@ -368,7 +370,7 @@ void ContactFixerWidget::setupUi()
         "padding: 2px 8px; font-size: 11.5px; height: 26px; min-height: 26px; max-height: 26px; min-width: 190px; }"
         "QLineEdit:focus { border-color: #38BDF8; }");
     connect(m_searchEdit, &QLineEdit::textChanged, this, &ContactFixerWidget::onSearchFilterChanged);
-    actRow2->addWidget(m_searchEdit);
+    actRow2->addWidget(m_searchEdit, 1);
 
     actionVBox->addLayout(actRow2);
     mainLayout->addWidget(actionFrame);
@@ -420,6 +422,7 @@ void ContactFixerWidget::setupUi()
     m_table->verticalHeader()->setDefaultSectionSize(28);
     m_table->horizontalHeader()->setMinimumHeight(28);
     m_table->setShowGrid(false);
+    m_table->setAlternatingRowColors(true);
     m_table->horizontalHeader()->setStretchLastSection(true);
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
