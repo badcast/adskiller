@@ -165,7 +165,9 @@ void IOInterpret_tty(AdbGlobal *global)
                         process.kill();
                         process.waitForFinished(1000);
                         process.start(
-                            AdbExecutableFilename(), QStringList() << "-s" << global->devId << "shell", QIODevice::ReadWrite);
+                            AdbExecutableFilename(),
+                            QStringList() << "-s" << global->devId << "shell",
+                            QIODevice::ReadWrite);
                         if (!process.waitForStarted(3000))
                             global->data.store(0);
                         break;

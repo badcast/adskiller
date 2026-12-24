@@ -169,12 +169,15 @@ void MyDeviceService::slotRefresh()
     network->setParent(this);
     network->setTimeout(AppSetting::networkTimeout());
     deviceListRequest = network;
-    connect(network, &Network::sPullServiceUUID, this,
-            [this, network](const QJsonObject &response, const QString &, ServiceOperation, bool ok) {
-                deviceListRequest = nullptr;
-                network->deleteLater();
-                updateDeviceList(response, ok);
-            });
+    connect(
+        network,
+        &Network::sPullServiceUUID,
+        this,
+        [this, network](const QJsonObject &response, const QString &, ServiceOperation, bool ok) {
+            deviceListRequest = nullptr;
+            network->deleteLater();
+            updateDeviceList(response, ok);
+        });
     network->pullServiceUUID(uuid(), request, ServiceOperation::Get);
 }
 

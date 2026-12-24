@@ -1329,8 +1329,8 @@ static QWidget *createServiceGroupDivider(
     layout->addWidget(titleLbl);
 
     QLabel *countBadge = new QLabel(QString::number(count), divider);
-    countBadge->setStyleSheet(QStringLiteral(
-        "color: #94A3B8; font-size: 11px; font-weight: 500; background: transparent;"));
+    countBadge->setStyleSheet(
+        QStringLiteral("color: #94A3B8; font-size: 11px; font-weight: 500; background: transparent;"));
     layout->addWidget(countBadge);
 
     QFrame *line = new QFrame(divider);
