@@ -794,9 +794,7 @@ void MainWindow::setupPagesDesign()
             page->setAttribute(Qt::WA_StyledBackground, true);
     }
 
-    // ==========================================
-    // 1. Auth Page (page_auth)
-    // ==========================================
+    // Auth page (page_auth)
     if (ui->page_auth)
     {
         ui->page_auth->setAttribute(Qt::WA_StyledBackground, true);
@@ -903,37 +901,37 @@ void MainWindow::setupPagesDesign()
         cardLayout->setContentsMargins(22, 18, 22, 14);
         cardLayout->setSpacing(0);
 
-        // 1. App logo badge
+        // App logo
         if (ui->mainapplogo)
             cardLayout->addWidget(ui->mainapplogo, 0, Qt::AlignHCenter);
 
         cardLayout->addSpacing(8);
 
-        // 2. Title and Subtitle
+        // Title and subtitle
         if (ui->label_4)
             cardLayout->addWidget(ui->label_4);
 
         cardLayout->addSpacing(8);
 
-        // 3. Login label
+        // Login label
         if (ui->label_12)
             cardLayout->addWidget(ui->label_12);
 
         cardLayout->addSpacing(4);
 
-        // 4. Login input
+        // Login input
         if (ui->lineLoginEdit)
             cardLayout->addWidget(ui->lineLoginEdit);
 
         cardLayout->addSpacing(8);
 
-        // 5. Password label
+        // Password label
         if (ui->label_14)
             cardLayout->addWidget(ui->label_14);
 
         cardLayout->addSpacing(4);
 
-        // 6. Password row (input + show pass button)
+        // Password row (input + show button)
         QHBoxLayout *passRow = new QHBoxLayout();
         passRow->setContentsMargins(0, 0, 0, 0);
         passRow->setSpacing(8);
@@ -945,7 +943,7 @@ void MainWindow::setupPagesDesign()
 
         cardLayout->addSpacing(8);
 
-        // 7. Options row (Auto login + Forgot token)
+        // Options row (auto login + forgot token)
         QHBoxLayout *optRow = new QHBoxLayout();
         optRow->setContentsMargins(0, 0, 0, 0);
         if (ui->checkAutoLogin)
@@ -957,7 +955,7 @@ void MainWindow::setupPagesDesign()
 
         cardLayout->addSpacing(8);
 
-        // 8. Consent checkbox (Terms / Privacy / License)
+        // Consent checkbox (Terms / Privacy / License)
         QCheckBox *checkConsent = new QCheckBox(ui->frame_4);
         checkConsent->setObjectName("checkConsent");
         checkConsent->setChecked(true);
@@ -991,7 +989,7 @@ void MainWindow::setupPagesDesign()
 
         cardLayout->addSpacing(6);
 
-        // 9. Sign In CTA button
+        // Sign in button
         if (ui->authButton)
         {
             ui->authButton->setEnabled(false);
@@ -1001,13 +999,13 @@ void MainWindow::setupPagesDesign()
 
         cardLayout->addSpacing(6);
 
-        // 10. Status text banner
+        // Status text
         if (ui->statusAuthText)
             cardLayout->addWidget(ui->statusAuthText);
 
         cardLayout->addStretch(1);
 
-        // 11. Version footer
+        // Version footer
         if (ui->label_auth_ver)
             cardLayout->addWidget(ui->label_auth_ver);
 
@@ -1018,9 +1016,7 @@ void MainWindow::setupPagesDesign()
             connect(ui->linePassEdit, &QLineEdit::returnPressed, ui->authButton, &QPushButton::click);
     }
 
-    // ==========================================
-    // 2. Cabinet Page (page_cabinet)
-    // ==========================================
+    // Cabinet page (page_cabinet)
     if (ui->scrollArea_3)
     {
         ui->scrollArea_3->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
@@ -1446,9 +1442,7 @@ void MainWindow::setupPagesDesign()
         this->applyServiceFilters();
     }
 
-    // ==========================================
-    // 3. Devices Connection Page (page_devices)
-    // ==========================================
+    // Devices connection page (page_devices)
     if (auto *hLayout = qobject_cast<QHBoxLayout *>(ui->page_devices->layout()))
     {
         hLayout->setContentsMargins(18, 14, 18, 14);
@@ -1485,21 +1479,13 @@ void MainWindow::setupPagesDesign()
         adbVisualizer = visualizer;
     }
 
-    // ==========================================
-    // 4. Procedures & Scan Execution Page (page_adsmalware)
-    // ==========================================
+    // Procedures & scan page (page_adsmalware)
     if (ui->malwareReRun)
     {
         ui->malwareReRun->setCursor(Qt::PointingHandCursor);
     }
 
-    // ==========================================
-    // 5. Loader Page (page_loader)
-    // ==========================================
-
-    // ==========================================
-    // 6. My Devices & Warranty Page (page_mydevices)
-    // ==========================================
+    // My devices & warranty page (page_mydevices)
     if (ui->myDeviceQuaranteeFilter)
     {
         ui->myDeviceQuaranteeFilter->setCursor(Qt::PointingHandCursor);
@@ -1514,17 +1500,13 @@ void MainWindow::setupPagesDesign()
         ui->myDeviceActual->horizontalHeader()->setStretchLastSection(true);
     }
 
-    // ==========================================
-    // 7. VIP Subscription Page (page_buyvip)
-    // ==========================================
+    // VIP subscription page (page_buyvip)
     if (ui->buttonBuyVip)
     {
         ui->buttonBuyVip->setCursor(Qt::PointingHandCursor);
     }
 
-    // ==========================================
-    // 8. Top Back Bar (toplevel_backpage)
-    // ==========================================
+    // Top back bar (toplevel_backpage)
     if (ui->buttonBackTo)
     {
         ui->buttonBackTo->setText("Назад");

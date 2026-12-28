@@ -145,7 +145,7 @@ void FileManagerWidget::setupUi()
     mainLayout->setContentsMargins(14, 10, 14, 12);
     mainLayout->setSpacing(8);
 
-    // 1. Top Navigation Bar
+    // Top navigation bar
     QHBoxLayout *navLayout = new QHBoxLayout();
     navLayout->setSpacing(6);
 
@@ -229,7 +229,7 @@ void FileManagerWidget::setupUi()
     navLayout->addWidget(m_btnRefresh);
     mainLayout->addLayout(navLayout);
 
-    // 2. Central Splitter: Sidebar + Main Table + Inspector
+    // Central splitter: sidebar, main table, inspector
     QSplitter *splitter = new QSplitter(Qt::Horizontal, this);
     splitter->setHandleWidth(4);
     splitter->setStyleSheet("QSplitter::handle { background-color: #1E293B; border-radius: 0px; }");
@@ -415,7 +415,7 @@ void FileManagerWidget::setupUi()
 
     mainLayout->addWidget(splitter, 1);
 
-    // 3. Bottom Status Bar
+    // Bottom status bar
     QHBoxLayout *statusLayout = new QHBoxLayout();
     statusLayout->setSpacing(12);
 

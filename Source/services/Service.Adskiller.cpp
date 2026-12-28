@@ -295,7 +295,9 @@ bool AdsKillerService::start()
             {
                 malwareUpdateTimer->stop();
                 UserDataInfo data = MainWindow::current->network.authedId;
-                int num0 = PurchaseConfirmDialog::confirm(MainWindow::current, deviceName, data);
+                int num0 = data.hasVipAccount()
+                               ? QMessageBox::StandardButton::Yes
+                               : PurchaseConfirmDialog::confirm(MainWindow::current, deviceName, data);
                 adskiller_user_confirm(num0);
                 if (status == MalwareStatus::Running)
                     malwareUpdateTimer->start(100);
@@ -494,6 +496,7 @@ void adskiller_awake(AdsKillerService *service)
     std::shared_ptr<AdbSysInfo> sysInfo;
 
     network = new Network(MainWindow::current->network);
+    network->authedId = MainWindow::current->network.authedId;
 
     QObject::connect(
         network, &Network::sPullServiceUUID, service, &AdsKillerService::onPullServiceUUID, Qt::DirectConnection);

@@ -42,9 +42,6 @@ static QString formatMarkdown(const QString &raw)
     return s;
 }
 
-// -------------------------------------------------------------------
-// AIChatBubble Implementation
-// -------------------------------------------------------------------
 AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeStr, QWidget *parent)
     : QWidget(parent)
     , m_type(type)
@@ -206,7 +203,7 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
         cardLayout->addWidget(titleLabel);
 
         QLabel *descLabel = new QLabel(
-            "Интеллектуальный помощник по Android-устройствам, удалению рекламы и ускорению системы.<br><br>"
+            "Помощник по Android-устройствам, удалению рекламы и очистке системы.<br><br>"
             "<span style='color:#7E8590; font-size:10.5px;'>Нажмите любую кнопку-подсказку ниже или введите свой "
             "вопрос.</span>",
             this);
@@ -254,9 +251,6 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
     }
 }
 
-// -------------------------------------------------------------------
-// AITypingIndicator Implementation
-// -------------------------------------------------------------------
 AITypingIndicator::AITypingIndicator(QWidget *parent)
     : QWidget(parent)
 {
@@ -335,9 +329,6 @@ void AITypingIndicator::onTick()
             "<span style='color:#9CA3AF; font-size:10.5px;'>печатает * * <b style='color:#4CC2FF;'>●</b></span>");
 }
 
-// -------------------------------------------------------------------
-// AIChatView Implementation
-// -------------------------------------------------------------------
 AIChatView::AIChatView(QWidget *parent)
     : QScrollArea(parent)
 {
@@ -434,7 +425,7 @@ void AIChatView::showWelcome()
     scrollToBottom();
 
     if (messageCount() == 3)
-        addAIMessage("Привет👋. Если, что спрашивай - отвечу!");
+        addAIMessage("Привет. Если что, спрашивай — отвечу.");
 }
 
 void AIChatView::showLocked()

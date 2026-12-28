@@ -22,11 +22,6 @@
 #include "Extension.h"
 #include "ThemeManager.h"
 
-// ============================================================================
-// PBGInternal (In-Window Embedded Overlay for Pixel Blast Game)
-// Obsidian / Metro UI Cyber Design Language
-// ============================================================================
-
 namespace
 {
 
@@ -187,7 +182,7 @@ void PBGInternal::setupUi()
     cardLayout->setContentsMargins(1, 1, 1, 1);
     cardLayout->setSpacing(0);
 
-    // 1. Header HUD Frame
+    // Header HUD
     QFrame *topCard = new QFrame(mArcadeCard);
     topCard->setObjectName("hudHeader");
     topCard->setStyleSheet(
@@ -234,7 +229,7 @@ void PBGInternal::setupUi()
     mHighScoreLabel->setTextFormat(Qt::RichText);
     mHighScoreLabel->setText(
         QString::fromUtf8(
-            "<span style='color: #FBBF24; font-size: 9.5px; font-weight: bold;'>🏆 РЕКОРД</span> "
+            "<span style='color: #FBBF24; font-size: 9.5px; font-weight: bold;'>РЕКОРД</span> "
             "<span style='color: #FFFFFF; font-family: \"Cascadia Code\", Consolas, monospace; font-size: 13px; "
             "font-weight: bold;'>%1</span>")
             .arg(mHighScore));
@@ -252,7 +247,7 @@ void PBGInternal::setupUi()
     mScoresLabel->setTextFormat(Qt::RichText);
     mScoresLabel->setText(
         QString::fromUtf8(
-            "<span style='color: #38BDF8; font-size: 9.5px; font-weight: bold;'>⚡ СЧЁТ</span> "
+            "<span style='color: #38BDF8; font-size: 9.5px; font-weight: bold;'>СЧЁТ</span> "
             "<span style='color: #FFFFFF; font-family: \"Cascadia Code\", Consolas, monospace; font-size: 13px; "
             "font-weight: bold;'>0</span>"));
     mScoresLabel->setStyleSheet(
@@ -319,7 +314,7 @@ void PBGInternal::setupUi()
 
     cardLayout->addWidget(topCard);
 
-    // 2. Central Game Viewport in Scroll Area
+    // Game viewport
     mScrollArea = new QScrollArea(mArcadeCard);
     mScrollArea->setObjectName("gameScrollArea");
     mScrollArea->setWidgetResizable(false);
@@ -341,7 +336,7 @@ void PBGInternal::setupUi()
     mScrollArea->setWidget(mGame);
     cardLayout->addWidget(mScrollArea, 1);
 
-    // 3. Bottom Hotkey Legend & Status Frame
+    // Hotkey legend and status bar
     QFrame *footerCard = new QFrame(mArcadeCard);
     footerCard->setObjectName("hudFooter");
     footerCard->setStyleSheet(
@@ -477,7 +472,7 @@ void PBGInternal::updateScores()
     {
         mScoresLabel->setText(
             QString::fromUtf8(
-                "<span style='color: #38BDF8; font-size: 9.5px; font-weight: bold;'>⚡ СЧЁТ</span> "
+                "<span style='color: #38BDF8; font-size: 9.5px; font-weight: bold;'>СЧЁТ</span> "
                 "<span style='color: #FFFFFF; font-family: \"Cascadia Code\", Consolas, monospace; font-size: 13.5px; "
                 "font-weight: bold;'>%1</span>")
                 .arg(currentScore));
@@ -490,7 +485,7 @@ void PBGInternal::updateScores()
         {
             mHighScoreLabel->setText(
                 QString::fromUtf8(
-                    "<span style='color: #FBBF24; font-size: 9.5px; font-weight: bold;'>🏆 РЕКОРД</span> "
+                    "<span style='color: #FBBF24; font-size: 9.5px; font-weight: bold;'>РЕКОРД</span> "
                     "<span style='color: #FFFFFF; font-family: \"Cascadia Code\", Consolas, monospace; font-size: "
                     "12.5px; font-weight: bold;'>%1</span>")
                     .arg(mHighScore));
@@ -604,9 +599,7 @@ void PBGInternal::onExitClicked()
     }
 }
 
-// ============================================================================
-// PixelBlastGameService Implementation
-// ============================================================================
+// PixelBlastGameService
 
 PixelBlastGameService::PixelBlastGameService(QObject *parent)
     : Service(DeviceConnectType::None, parent)

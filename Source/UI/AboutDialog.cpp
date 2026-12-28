@@ -244,10 +244,10 @@ void AboutDialog::setupUi()
     rootLayout->setContentsMargins(14, 14, 14, 14);
     rootLayout->setSpacing(14);
 
-    // 1. Left Column: Full-Height Hero Banner Widget
+    // Left column: hero banner
     rootLayout->addWidget(createHeroBannerWidget(), 0);
 
-    // 2. Right Column: Header, Tabs, Footer
+    // Right column: header, tabs, footer
     auto *rightColWidget = new QWidget(this);
     auto *rightColLayout = new QVBoxLayout(rightColWidget);
     rightColLayout->setContentsMargins(0, 0, 0, 0);
@@ -407,7 +407,7 @@ QWidget *AboutDialog::createAboutTab()
     layout->setContentsMargins(10, 10, 10, 10);
     layout->setSpacing(10);
 
-    // 1. Executive Platform Overview Card
+    // Overview card
     auto *overviewCard = new QFrame(container);
     overviewCard->setProperty("card", true);
     auto *overviewLayout = new QVBoxLayout(overviewCard);
@@ -415,17 +415,14 @@ QWidget *AboutDialog::createAboutTab()
     overviewLayout->setSpacing(6);
 
     auto *overviewTitle
-        = new QLabel(QStringLiteral("Комплексная экосистема оптимизации и защиты Android"), overviewCard);
+        = new QLabel(QStringLiteral("Очистка и оптимизация Android"), overviewCard);
     overviewTitle->setStyleSheet(QStringLiteral("font-size: 13px; font-weight: bold; color: #38BDF8;"));
     overviewLayout->addWidget(overviewTitle);
 
     auto *overviewDesc = new QLabel(
         QStringLiteral(
-            "AdsKiller - специализированный настольный программный комплекс для глубокого деблоатинга, удаления "
-            "нежелательного ПО, "
-            "тонкой системной оптимизации и ускорения Android-устройств. Взаимодействие осуществляется через "
-            "защищенный ADB-слой "
-            "в пользовательском пространстве, без вмешательства в целостность системных разделов и без Root-прав."),
+            "AdsKiller — настольное приложение для удаления рекламы, лишних приложений и настройки "
+            "Android-устройств. Работает через ADB без Root-прав и изменения системных разделов."),
         overviewCard);
     overviewDesc->setWordWrap(true);
     overviewDesc->setStyleSheet(QStringLiteral("font-size: 11.5px; color: #CBD5E1; line-height: 1.45;"));

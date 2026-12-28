@@ -165,9 +165,7 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
     const qreal baseR = qMin(cx, cy) - 14.0;
     const qreal r = qBound<qreal>(52.0, baseR, 92.0);
 
-    // ========================================================================
-    // 1. Свечение защитного поля (Синее)
-    // ========================================================================
+    // Shield glow
     QRadialGradient bgGlow(QPointF(cx, cy), r * 1.5);
     bgGlow.setColorAt(0.0, QColor(0, 191, 255, 40));
     bgGlow.setColorAt(0.6, QColor(0, 245, 255, 5));
@@ -176,9 +174,7 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
     painter.setPen(Qt::NoPen);
     painter.drawEllipse(QPointF(cx, cy), r * 1.5, r * 1.5);
 
-    // ========================================================================
-    // 2. Волны сканера "Анти-реклама", расходящиеся от телефона
-    // ========================================================================
+    // Scanner waves
     const qreal maxSwR = r * 1.3;
     if (m_shockwaveRadius >= 15.0 && m_shockwaveRadius <= maxSwR)
     {
@@ -190,23 +186,19 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
         painter.drawEllipse(QPointF(cx, cy), m_shockwaveRadius, m_shockwaveRadius);
     }
 
-    // ========================================================================
-    // 3. Кольцо фильтрации (внешнее кольцо захвата)
-    // ========================================================================
+    // Outer filter ring
     const qreal statorR = r * 1.1;
     painter.setPen(QPen(QColor(0, 245, 255, 60), 1.0, Qt::DashLine));
     painter.drawEllipse(QPointF(cx, cy), statorR, statorR);
 
-    // Прицел-крестовина (символизирует "поиск и уничтожение" рекламы)
+    // Crosshair ticks
     painter.setPen(QPen(QColor(0, 191, 255, 120), 1.0));
     painter.drawLine(QPointF(cx, cy - statorR - 5), QPointF(cx, cy - statorR + 5));
     painter.drawLine(QPointF(cx, cy + statorR - 5), QPointF(cx, cy + statorR + 5));
     painter.drawLine(QPointF(cx - statorR - 5, cy), QPointF(cx - statorR + 5, cy));
     painter.drawLine(QPointF(cx + statorR - 5, cy), QPointF(cx + statorR + 5, cy));
 
-    // ========================================================================
-    // 4. Орбитальные кольца анализа (Вращающиеся)
-    // ========================================================================
+    // Rotating arcs
     const qreal rotorR = r * 0.90;
     QRectF rRect(cx - rotorR, cy - rotorR, rotorR * 2.0, rotorR * 2.0);
 
@@ -215,21 +207,17 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
         const qreal startA = m_outerAngle + arcIdx * 90.0;
         const qreal spanA = 35.0;
 
-        // Тонкие дуги считывания
         painter.setPen(QPen(QColor(0, 245, 255, 200), 1.5, Qt::SolidLine, Qt::FlatCap));
         painter.drawArc(rRect, static_cast<int>(startA * 16.0), static_cast<int>(spanA * 16.0));
     }
 
-    // ========================================================================
-    // 5. Рекламные трекеры (Частицы вокруг щита)
-    // ========================================================================
+    // Orbiting particles
     for (const auto &p : m_particles)
     {
         const qreal actualR = r * (p.orbitRadius / 95.0);
         const qreal px = cx + std::cos(p.angle) * actualR;
         const qreal py = cy + std::sin(p.angle) * actualR;
 
-        // Если частица красная, добавим ей легкое свечение "угрозы"
         if (p.color.red() > 200)
         {
             painter.setPen(Qt::NoPen);
@@ -244,59 +232,48 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
         painter.drawEllipse(QPointF(px, py), p.size, p.size);
     }
 
-    // ========================================================================
-    // 6. ЦЕНТРАЛЬНЫЙ ЭЛЕМЕНТ: ЗАЩИЩЕННЫЙ СМАРТФОН С ЛАЗЕРОМ
-    // ========================================================================
+    // Phone body
     const qreal phoneW = r * 0.40;
     const qreal phoneH = r * 0.75;
     QRectF phoneRect(cx - phoneW / 2.0, cy - phoneH / 2.0, phoneW, phoneH);
 
-    // Фоновая заливка телефона (стекло)
     painter.setBrush(QColor(0, 20, 35, 180));
-    // Рамка телефона
     painter.setPen(QPen(QColor(0, 245, 255, 220), 1.5));
     painter.drawRoundedRect(phoneRect, 6.0, 6.0);
 
-    // Динамик смартфона (верхняя полоска)
+    // Speaker
     painter.setPen(QPen(QColor(0, 245, 255, 150), 1.5, Qt::SolidLine, Qt::RoundCap));
     painter.drawLine(
         QPointF(cx - phoneW * 0.15, cy - phoneH / 2.0 + 5.0), QPointF(cx + phoneW * 0.15, cy - phoneH / 2.0 + 5.0));
 
-    // Кнопка / Индикатор "Домой" (кружок внизу)
+    // Home indicator
     painter.setPen(Qt::NoPen);
     painter.setBrush(QColor(0, 245, 255, 150));
     painter.drawEllipse(QPointF(cx, cy + phoneH / 2.0 - 6.0), 1.5, 1.5);
 
-    // ========================================================================
-    // 7. СКАНЕР РЕКЛАМЫ (Лазер, бегающий по экрану смартфона)
-    // ========================================================================
-    // Вычисляем позицию лазера с помощью синуса (вверх-вниз)
+    // Scan line
     const qreal scanOffset = std::sin(m_pulsePhase) * (phoneH / 2.0 - 10.0);
     const qreal scanY = cy + scanOffset;
 
-    // Горизонтальная линия сканера
     QLinearGradient scanGrad(cx - phoneW / 2.0, scanY, cx + phoneW / 2.0, scanY);
     scanGrad.setColorAt(0.0, QColor(0, 245, 255, 0));
-    scanGrad.setColorAt(0.5, QColor(255, 255, 255, 255)); // Яркий центр
+    scanGrad.setColorAt(0.5, QColor(255, 255, 255, 255));
     scanGrad.setColorAt(1.0, QColor(0, 245, 255, 0));
 
     painter.setPen(QPen(QBrush(scanGrad), 1.5));
     painter.drawLine(QPointF(cx - phoneW / 2.0 + 2.0, scanY), QPointF(cx + phoneW / 2.0 - 2.0, scanY));
 
-    // Свечение под лазером (эффект очистки экрана)
     QLinearGradient scanArea(cx, scanY, cx, scanY + 15.0);
     scanArea.setColorAt(0.0, QColor(0, 245, 255, 80));
     scanArea.setColorAt(1.0, QColor(0, 245, 255, 0));
     painter.fillRect(QRectF(cx - phoneW / 2.0 + 2.0, scanY, phoneW - 4.0, 15.0), scanArea);
 
-    // ========================================================================
-    // 8. Полоса прогресса удаления (Очистка)
-    // ========================================================================
+    // Progress bar
     const qreal barW = qMin<qreal>(280.0, w - 36.0);
     const qreal barH = 2.5;
     const qreal barX = cx - (barW / 2.0);
     const qreal barY = cy + r + 25.0;
-    const int segments = 28; // Мелкие блоки данных
+    const int segments = 28;
     const qreal segW = (barW - (segments - 1) * 2.0) / segments;
     const qreal shimmerPos = m_streamProgress * barW;
 
@@ -311,14 +288,12 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
         if (lightIntensity > 0.1)
             segBg = QColor(0, 245, 255, static_cast<int>(lightIntensity * 255));
         else
-            segBg = QColor(0, 245, 255, 30); // Заблокированный/пустой слот
+            segBg = QColor(0, 245, 255, 30);
 
         painter.fillRect(QRectF(sx, barY, segW, barH), segBg);
     }
 
-    // ========================================================================
-    // 9. Строка состояния мобильной защиты
-    // ========================================================================
+    // Status text
     const qreal teleY = barY + barH + 16.0;
     if (teleY < h)
     {
@@ -331,7 +306,6 @@ void CyberReactorLoader::paintEvent(QPaintEvent *)
         if (teleText.isEmpty())
             teleText = QString::fromUtf8("* СИСТЕМА: СКАНИРОВАНИЕ ТРАФИКА *");
 
-        // Эффект плавного мигания текста
         int textAlpha = 150 + static_cast<int>(80.0 * std::sin(m_pulsePhase * 2.0));
         painter.setPen(QColor(0, 245, 255, qBound(100, textAlpha, 255)));
 

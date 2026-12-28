@@ -15,9 +15,6 @@
 #include <QResizeEvent>
 #include <QShowEvent>
 
-// ServiceTileButton Implementation (Metro UI Tile Card with "NEW" Red Ribbon)
-// ============================================================================
-
 bool ServiceTileButton::s_isAnyLaunching = false;
 
 ServiceTileButton::ServiceTileButton(
@@ -403,7 +400,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     QPainterPath cardPath;
     cardPath.addRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 16, 16);
 
-    // 1. Card: flat surface with a hairline border
+    // Card surface and border
     QColor fill = dark ? QColor(0x2c, 0x2c, 0x2e) : QColor(0xff, 0xff, 0xff);
     QColor border = dark ? QColor(255, 255, 255, 18) : QColor(0, 0, 0, 20);
     if (pressed)
@@ -432,7 +429,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     painter.setBrush(Qt::NoBrush);
     painter.drawPath(cardPath);
 
-    // 2. Service icon
+    // Service icon
     const int plateSize = 48;
     const QRect plateRect(14, (h - plateSize) / 2, plateSize, plateSize);
     const QRect iconRect = plateRect.adjusted(8, 8, -8, -8);
@@ -440,7 +437,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     icon().paint(&painter, iconRect);
     painter.setOpacity(1.0);
 
-    // 3. Release status in the top-right corner
+    // Release status in the top-right corner
     struct Flag
     {
         QString text;
@@ -481,7 +478,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
         flagsWidth += fw + 4;
     }
 
-    // 4. Title
+    // Title
     const int textX = plateRect.right() + 14;
     const int maxTitleW = qMax(40, w - textX - 12 - (flagsWidth ? flagsWidth + 4 : 0));
     QFont titleFont = font();
@@ -496,7 +493,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
         Qt::AlignLeft | Qt::AlignVCenter,
         QFontMetrics(titleFont).elidedText(m_title, Qt::ElideRight, maxTitleW));
 
-    // 5. Tier badge: tinted capsule, no border
+    // Tier badge
     if (!m_badgeText.isEmpty())
     {
         const TierStyle ts = tierStyle(m_tier, enabled, dark);
@@ -536,5 +533,3 @@ QColor ServiceTileButton::accentColor() const
             return QColor(0, 229, 255); // Cyan #00E5FF
     }
 }
-
-// ============================================================================

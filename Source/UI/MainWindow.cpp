@@ -233,10 +233,6 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-// ============================================================================
-// ServiceInfoDialog Implementation
-// ============================================================================
-
 ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, QWidget *parent)
     : QDialog(parent)
     , m_details(details)
@@ -281,7 +277,7 @@ ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, 
     mainLayout->setContentsMargins(24, 22, 24, 20);
     mainLayout->setSpacing(16);
 
-    // 1. Header Section: Icon Plate + Title + Badges
+    // Header: icon + title + badges
     QHBoxLayout *headerLayout = new QHBoxLayout();
     headerLayout->setSpacing(16);
 
@@ -402,7 +398,7 @@ ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, 
     sep1->setStyleSheet(QStringLiteral("background: #1E293B; border: none;"));
     mainLayout->addWidget(sep1);
 
-    // 2. Conditions of Use & Pricing Panel
+    // Conditions & pricing panel
     QFrame *condCard = new QFrame(this);
     condCard->setObjectName(QStringLiteral("svcCondCard"));
     condCard->setStyleSheet(QStringLiteral(
@@ -479,7 +475,7 @@ ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, 
 
     mainLayout->addWidget(condCard);
 
-    // 3. Service Description Panel
+    // Service description panel
     QLabel *descHeader = new QLabel(QString::fromUtf8("ОПИСАНИЕ СЕРВИСА"), this);
     descHeader->setStyleSheet(
         QStringLiteral("color: #94A3B8; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;"));
@@ -506,8 +502,8 @@ ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, 
     if (descContent.isEmpty())
     {
         descContent = QString::fromUtf8(
-            "Интеллектуальный сервисный модуль платформы AdsKiller. "
-            "Для получения детальной консультации и инструкций нажмите кнопку «Спросить ИИ» ниже.");
+            "Описание сервиса пока не добавлено. "
+            "Подробности можно уточнить через кнопку «Спросить ИИ».");
     }
 
     QLabel *descTextLbl = new QLabel(descContent, scrollDesc);
@@ -520,7 +516,7 @@ ServiceInfoDialog::ServiceInfoDialog(const ServiceTileButton::Details &details, 
 
     mainLayout->addWidget(descFrame);
 
-    // 4. Action Buttons Footer: [  Спросить ИИ ] on left, [ Закрыть ] on right
+    // Footer buttons
     QHBoxLayout *footerLayout = new QHBoxLayout();
     footerLayout->setContentsMargins(0, 6, 0, 0);
     footerLayout->setSpacing(12);
@@ -607,10 +603,6 @@ void ServiceInfoDialog::onAskAiClicked()
         = QString::fromUtf8("Объясни подробнее, сервис \"%1\" что она делает и зачем?").arg(m_details.title);
     MainWindow::current->askAiQuestion(query);
 }
-
-// ============================================================================
-// ServiceShockwaveOverlay Implementation (Window-Wide Luminous Shockwave)
-// ============================================================================
 
 ServiceShockwaveOverlay::ServiceShockwaveOverlay(QWidget *parent)
     : QWidget(parent)
@@ -2730,7 +2722,7 @@ void MainWindow::updateCabinetUserCard()
 
     if (isVip)
     {
-        // 1. VIP -> Full Gradient Yellow
+        // VIP: gold gradient
         ui->frame_7->setStyleSheet(QStringLiteral(
             "QFrame#frame_7 {"
             "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 #B45309, stop:0.25 #D97706, stop:0.55 "
@@ -2756,7 +2748,7 @@ void MainWindow::updateCabinetUserCard()
 
         if (roleLbl)
         {
-            roleLbl->setText(QString::fromUtf8("★ VIP АККАУНТ"));
+            roleLbl->setText(QString::fromUtf8("VIP АККАУНТ"));
             roleLbl->setStyleSheet(
                 "color: #78350F; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; "
                 "background: transparent; border: none;");
@@ -2799,7 +2791,7 @@ void MainWindow::updateCabinetUserCard()
     }
     else if (isZeroCredits)
     {
-        // 2. 0 Credits, No VIP -> Full Gradient Red (slightly transparent)
+        // No VIP, 0 credits: red gradient
         ui->frame_7->setStyleSheet(QStringLiteral(
             "QFrame#frame_7 {"
             "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 rgba(127, 29, 29, 0.75), stop:0.35 "
@@ -2862,7 +2854,7 @@ void MainWindow::updateCabinetUserCard()
     }
     else
     {
-        // 3. > 0 Credits, No VIP -> Default state as it is
+        // No VIP, positive credits: default style
         ui->frame_7->setStyleSheet(QStringLiteral(
             "QFrame#frame_7 {"
             "    background-color: #0F172A;"

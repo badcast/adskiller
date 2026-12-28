@@ -28,9 +28,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Helpers / constants
-// ──────────────────────────────────────────────────────────────────────────────
+// Constants
 
 static constexpr int AT_POLL_INTERVAL_MS = 4000;
 static constexpr int AT_POLL_MAX = 120; // 8 minutes max
@@ -174,10 +172,6 @@ static const QList<QPair<QString, QString>> kBuiltinLanguages = {
     {"ky", QString::fromUtf8("Кыргызский")},
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// AITranslaterWidget - ctor / dtor
-// ──────────────────────────────────────────────────────────────────────────────
-
 AITranslaterWidget::AITranslaterWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -206,10 +200,6 @@ void AITranslaterWidget::setNetwork(Network *net)
     }
 }
 
-// ──────────────────────────────────────────────────────────────────────────────
-// UI construction
-// ──────────────────────────────────────────────────────────────────────────────
-
 void AITranslaterWidget::setupUi()
 {
     QVBoxLayout *root = new QVBoxLayout(this);
@@ -230,7 +220,7 @@ void AITranslaterWidget::setupUi()
         "QTabBar::tab:selected { background-color: #0B1120; color: #38BDF8; border-bottom: 2px solid #38BDF8; }"
         "QTabBar::tab:hover:!selected { color: #CBD5E1; border-bottom: 2px solid #334155; }");
 
-    // ── Tab 1: Text translation ──
+    // Text translation tab
     QWidget *textTab = new QWidget(this);
     QVBoxLayout *textTabLayout = new QVBoxLayout(textTab);
     textTabLayout->setContentsMargins(14, 14, 14, 14);
@@ -244,7 +234,7 @@ void AITranslaterWidget::setupUi()
     }
     tabs->addTab(textTab, ThemeManager::icon(":/svg/message-circle"), QString::fromUtf8("Текст"));
 
-    // ── Tab 2: Document translation ──
+    // Document translation tab
     QWidget *docTab = new QWidget(this);
     QVBoxLayout *docTabLayout = new QVBoxLayout(docTab);
     docTabLayout->setContentsMargins(14, 14, 14, 14);
@@ -257,7 +247,7 @@ void AITranslaterWidget::setupUi()
     }
     tabs->addTab(docTab, ThemeManager::icon(":/svg/clipboard"), QString::fromUtf8("Документ"));
 
-    // ── Tab 3: Async queue ──
+    // Async queue tab
     QWidget *queueTab = new QWidget(this);
     QVBoxLayout *queueTabLayout = new QVBoxLayout(queueTab);
     queueTabLayout->setContentsMargins(14, 14, 14, 14);
@@ -330,7 +320,7 @@ void AITranslaterWidget::setupTextTranslatePanel()
     vl->setContentsMargins(0, 0, 0, 0);
     vl->setSpacing(10);
 
-    // ── Language selector row ──
+    // Language selector row
     QHBoxLayout *langRow = new QHBoxLayout();
     langRow->setSpacing(8);
 
@@ -380,7 +370,7 @@ void AITranslaterWidget::setupTextTranslatePanel()
 
     vl->addLayout(langRow);
 
-    // ── Text editors: input / output ──
+    // Text editors: input / output
     QSplitter *splitter = new QSplitter(Qt::Horizontal, inner);
     splitter->setChildrenCollapsible(false);
     splitter->setHandleWidth(6);
@@ -460,7 +450,7 @@ void AITranslaterWidget::setupDocumentPanel()
     vl->setContentsMargins(0, 0, 0, 0);
     vl->setSpacing(12);
 
-    // ── File selector card ──
+    // File selector card
     QFrame *fileCard = new QFrame(inner);
     fileCard->setObjectName("at_card");
     fileCard->setStyleSheet(AITT_STYLE_CARD);
@@ -679,10 +669,6 @@ void AITranslaterWidget::setupQueuePanel()
     vl->addWidget(queueHint);
 }
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Language combo helpers
-// ──────────────────────────────────────────────────────────────────────────────
-
 void AITranslaterWidget::fillLanguageCombo(QComboBox *cb, const QString &selectCode)
 {
     cb->blockSignals(true);
@@ -708,10 +694,6 @@ QString AITranslaterWidget::selectedTargetLang() const
 {
     return m_cbDstLang ? m_cbDstLang->currentData().toString() : "kk";
 }
-
-// ──────────────────────────────────────────────────────────────────────────────
-// UI state helpers
-// ──────────────────────────────────────────────────────────────────────────────
 
 void AITranslaterWidget::setUiBusy(bool busy)
 {
@@ -747,10 +729,6 @@ void AITranslaterWidget::clearTextResults()
     if (m_lblTextInfo)
         m_lblTextInfo->clear();
 }
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Network: request languages list
-// ──────────────────────────────────────────────────────────────────────────────
 
 void AITranslaterWidget::requestLanguages()
 {
@@ -819,10 +797,6 @@ void AITranslaterWidget::requestLanguages()
     net->pullServiceUUID(IDServiceAITranslaterString, req, ServiceOperation::Get);
 }
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Network: translate text
-// ──────────────────────────────────────────────────────────────────────────────
-
 void AITranslaterWidget::sendTextTranslate()
 {
     if (!m_net)
@@ -890,10 +864,6 @@ void AITranslaterWidget::sendTextTranslate()
     svc["target_lang"] = dstLang;
     net->pullServiceUUID(IDServiceAITranslaterString, svc, ServiceOperation::Set);
 }
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Network: translate document (sync or async)
-// ──────────────────────────────────────────────────────────────────────────────
 
 void AITranslaterWidget::sendDocumentTranslate(bool async)
 {
@@ -1109,10 +1079,6 @@ void AITranslaterWidget::sendDocumentTranslate(bool async)
     net->pullServiceUUID(IDServiceAITranslaterString, svc, ServiceOperation::Set);
 }
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Network: poll async task status
-// ──────────────────────────────────────────────────────────────────────────────
-
 void AITranslaterWidget::pollAsyncTask()
 {
     if (m_asyncTaskId.isEmpty())
@@ -1221,9 +1187,7 @@ void AITranslaterWidget::resetSession()
     showStatus(QString::fromUtf8("Готов к переводу"));
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-//  AITranslaterService  -  Service shell
-// ══════════════════════════════════════════════════════════════════════════════
+// AITranslaterService
 
 struct ATSInternalData
 {

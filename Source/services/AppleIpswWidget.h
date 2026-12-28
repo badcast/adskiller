@@ -252,9 +252,7 @@ private:
     QLabel *m_lblHeaderDevicePill = nullptr;
     QStackedWidget *m_modeStack = nullptr;
 
-    // ---------------------------------------------------------
-    // 1. SIMPLE MODE (Быстрый пошаговый мастер)
-    // ---------------------------------------------------------
+    // Simple mode
     QStackedWidget *m_simpleStepStack = nullptr;
     QLabel *m_lblSimpleWizardStepHeader = nullptr;
     QLabel *m_lblSimplePill1 = nullptr;
@@ -295,9 +293,7 @@ private:
     QPushButton *m_btnSimpleCancel = nullptr;
     QPushButton *m_btnSimpleRetry = nullptr;
 
-    // ---------------------------------------------------------
-    // 2. ADVANCED MODE (Расширенный пошаговый экспертный режим)
-    // ---------------------------------------------------------
+    // Advanced mode
     QStackedWidget *m_advancedStepStack = nullptr;
     QLabel *m_lblAdvStepHeader = nullptr;
     QLabel *m_lblAdvPill1 = nullptr;

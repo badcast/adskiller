@@ -6,11 +6,6 @@
 #include <QPixmap>
 #include <QWidget>
 
-// ============================================================================
-// CircularCleanVisualizer
-// Circular running ticker  with circular progress
-// arc and dynamically updating app icon in the center.
-// ============================================================================
 class CircularCleanVisualizer : public QWidget
 {
     Q_OBJECT

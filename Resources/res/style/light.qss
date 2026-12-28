@@ -1,13 +1,7 @@
-/* ===================================================================
- * AdsKiller Desktop - LIGHT theme
- * Tokens: bg #f5f5f7, card #ffffff, separator #e5e5ea,
- *         text #1d1d1f, secondary #6e6e73, accent #0071e3
- * =================================================================== */
+/* Light theme */
 
 
-/* ==========================================
- * 0. Global Window and Controls Styling
- * ========================================== */
+/* Global window and controls */
 QWidget {
     color: #1d1d1f;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -549,9 +543,7 @@ QMenu::separator {
     margin: 4px 8px;
 }
 
-/* ==========================================
- * 1. Authentication Page (page_auth)
- * ========================================== */
+/* Auth page (page_auth) */
 QWidget#page_auth {
     background-color: #f5f5f7;
 }
@@ -781,9 +773,7 @@ QLabel#label_auth_ver {
     background: transparent;
 }
 
-/* ==========================================
- * 2. Cabinet Page (page_cabinet)
- * ========================================== */
+/* Cabinet page (page_cabinet) */
 QWidget#page_cabinet {
     background-color: #f5f5f7;
 }
@@ -1134,9 +1124,7 @@ ServiceTileButton {
     margin: 0px;
 }
 
-/* ==========================================
- * 3. Devices Connection Page (page_devices)
- * ========================================== */
+/* Devices connection page (page_devices) */
 QWidget#page_devices {
     background-color: #f5f5f7;
 }
@@ -1174,9 +1162,7 @@ QLabel#label_5 {
     padding: 10px;
 }
 
-/* ==========================================
- * 4. Procedures & Scan Execution (page_adsmalware)
- * ========================================== */
+/* Procedures & scan page (page_adsmalware) */
 QWidget#page_adsmalware {
     background-color: #f5f5f7;
 }
@@ -1252,9 +1238,7 @@ QPushButton#malwareReRun:pressed {
     border-color: #0071e3;
 }
 
-/* ==========================================
- * 5. Loader Page (page_loader) - Cyber Reactor Console
- * ========================================== */
+/* Loader page (page_loader) */
 QWidget#page_loader {
     background-color: #f5f5f7;
 }
@@ -1275,9 +1259,7 @@ QLabel#loaderPageText {
     padding: 4px;
 }
 
-/* ==========================================
- * 6. My Devices & Warranty Page (page_mydevices)
- * ========================================== */
+/* My devices & warranty page (page_mydevices) */
 QWidget#page_mydevices {
     background-color: #f5f5f7;
 }
@@ -1387,9 +1369,7 @@ QLabel#myDevicePageLabel {
     padding: 4px;
 }
 
-/* ==========================================
- * 7. VIP Subscription Page (page_buyvip)
- * ========================================== */
+/* VIP subscription page (page_buyvip) */
 QWidget#page_buyvip {
     background-color: #f5f5f7;
 }
@@ -1520,9 +1500,7 @@ QPushButton#buttonBuyVip:pressed {
     background-color: #047857;
 }
 
-/* ==========================================
- * 8. Top Back Bar (toplevel_backpage)
- * ========================================== */
+/* Top back bar (toplevel_backpage) */
 QFrame#toplevel_backpage {
     background-color: #f5f5f7;
     border-bottom: 1px solid #e5e5ea;
@@ -1558,9 +1536,7 @@ QLabel#label_8 {
     background: transparent;
 }
 
-/* ==========================================
- * 9. AI Panel & Chat Interface
- * ========================================== */
+/* AI panel & chat interface */
 QFrame#aiToolBoxContainer {
     background-color: transparent;
     border: none;
@@ -1796,9 +1772,7 @@ QPushButton#aiChatSend:disabled {
     color: #8e8e93;
 }
 
-/* ==========================================
- * 10. File Manager, APK Manager & Services Pages
- * ========================================== */
+/* File manager, APK manager & services pages */
 QWidget#page_filemanager,
 QWidget#page_apkmanager,
 QWidget#page_contactfixer {
@@ -1955,9 +1929,7 @@ QWidget#page_apkmanager QComboBox QAbstractItemView {
     padding: 4px;
 }
 
-/* ==========================================
- * 11. Global Metro UI Fallback Rules
- * ========================================== */
+/* Fallback rules */
 QDialog {
     background-color: #f5f5f7;
     border: 1px solid #e5e5ea;

@@ -6,10 +6,6 @@
 #include <QFrame>
 #include <QIcon>
 
-// ============================================================================
-// MiAccountWidget Implementation
-// ============================================================================
-
 MiAccountWidget::MiAccountWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -43,13 +39,11 @@ void MiAccountWidget::setupUi()
     cardLayout->setSpacing(12);
     cardLayout->setAlignment(Qt::AlignCenter);
 
-    // Warning icon from SVG
     m_iconLabel = new QLabel(centerCard);
     m_iconLabel->setPixmap(ThemeManager::icon(":/svg/alert-triangle").pixmap(36, 36));
     m_iconLabel->setAlignment(Qt::AlignCenter);
     cardLayout->addWidget(m_iconLabel);
 
-    // Text: "Данный модуль находится в разработке."
     m_titleLabel = new QLabel(QString::fromUtf8("Данный модуль находится в разработке."), centerCard);
     m_titleLabel->setStyleSheet("font-size: 18px; font-weight: 700; color: #F8FAFC;");
     m_titleLabel->setWordWrap(true);
@@ -89,10 +83,6 @@ void MiAccountWidget::onBackToCabinet()
     if (MainWindow::current)
         MainWindow::current->closeService(ServiceProvider::currentService());
 }
-
-// ============================================================================
-// MiDeviceUnlockService (MI Account) Implementation
-// ============================================================================
 
 MiDeviceUnlockService::MiDeviceUnlockService(QObject *parent)
     : Service(DeviceConnectType::None, parent)

@@ -23,11 +23,11 @@ struct UserDataInfo
     QString location;
     QString currencyType;
 
-    bool blocked;
-    std::uint32_t vipDays;
-    std::uint32_t connectedDevices;
-    std::uint32_t credits;
-    std::uint32_t basePrice;
+    bool blocked = false;
+    std::uint32_t vipDays = 0;
+    std::uint32_t connectedDevices = 0;
+    std::uint32_t credits = 0;
+    std::uint32_t basePrice = 0;
     QDateTime lastLogin;
     QDateTime serverLastTime;
 

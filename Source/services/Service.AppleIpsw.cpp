@@ -24,7 +24,7 @@
 #include <QRegularExpression>
 #include <QClipboard>
 
-// Helper to map Apple ProductType to human-friendly name
+// Map Apple ProductType to display name
 static QString getAppleMarketingName(const QString &prodType)
 {
     return Apple::marketingNameForModel(prodType);
@@ -55,9 +55,7 @@ static QScrollArea *createWizardScrollArea(QWidget *contentWidget, QWidget *pare
     return scroll;
 }
 
-// -------------------------------------------------------------
-// IpswChecksumWorker Implementation (Asynchronous Hashing)
-// -------------------------------------------------------------
+// IpswChecksumWorker
 IpswChecksumWorker::IpswChecksumWorker(QObject *parent)
     : QThread(parent)
 {}
@@ -176,9 +174,7 @@ void IpswChecksumWorker::run()
     emit finished(matched, calculatedSha1, m_expectedSha1, calculatedMd5, QString());
 }
 
-// -------------------------------------------------------------
-// IpswDownloadWorker Implementation
-// -------------------------------------------------------------
+// IpswDownloadWorker
 IpswDownloadWorker::IpswDownloadWorker(QObject *parent)
     : QObject(parent)
 {
@@ -296,9 +292,7 @@ void IpswDownloadWorker::onFinished()
     emit downloadFinished(ok, m_destPath, ok ? QString() : err);
 }
 
-// -------------------------------------------------------------
-// AppleRestoreWorker Implementation
-// -------------------------------------------------------------
+// AppleRestoreWorker
 AppleRestoreWorker::AppleRestoreWorker(QObject *parent)
     : QObject(parent)
 {}
@@ -458,9 +452,7 @@ void AppleRestoreWorker::onProcessFinished(int exitCode, QProcess::ExitStatus ex
     emit restoreFinished(ok, msg);
 }
 
-// -------------------------------------------------------------
-// AppleIpswWidget Implementation
-// -------------------------------------------------------------
+// AppleIpswWidget
 AppleIpswWidget::AppleIpswWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -590,9 +582,7 @@ void AppleIpswWidget::setupUi()
     mainLayout->setContentsMargins(16, 12, 16, 16);
     mainLayout->setSpacing(12);
 
-    // =========================================================
-    // Top Obsidian Header Bar with Studio Branding & Mode Switcher
-    // =========================================================
+    // Header bar and mode switcher
     QWidget *headerWidget = new QWidget(this);
     headerWidget->setStyleSheet("background-color: #0F172A; border: 1px solid #1E293B; border-radius: 8px;");
     auto *headerBody = new QVBoxLayout(headerWidget);
@@ -718,9 +708,7 @@ void AppleIpswWidget::onSwitchMode(int mode)
     }
 }
 
-// -------------------------------------------------------------
-// 1. SIMPLE MODE (Быстрый пошаговый мастер)
-// -------------------------------------------------------------
+// Simple mode
 void AppleIpswWidget::updateSimpleStepPills(int step)
 {
     if (!m_lblSimplePill1 || !m_lblSimplePill2 || !m_lblSimplePill3)
@@ -790,9 +778,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     m_simpleStepStack = new QStackedWidget(simplePage);
 
-    // -------------------------------------------------------------
-    // STEP 1: Connect iPhone
-    // -------------------------------------------------------------
+    // Step 1: Connect iPhone
     QWidget *step1 = new QWidget();
     QVBoxLayout *s1Layout = new QVBoxLayout(step1);
     s1Layout->setContentsMargins(4, 4, 4, 12);
@@ -805,7 +791,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QLabel *s1Title = new QLabel(
         QString::fromUtf8(
-            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>📱 Шаг 1: Подключение устройства Apple "
+            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>Шаг 1: Подключение устройства Apple "
             "по USB</span>"),
         s1Card);
     QLabel *s1Desc = new QLabel(
@@ -874,7 +860,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     QVBoxLayout *hintLayout = new QVBoxLayout(hintBox);
     hintLayout->setSpacing(6);
 
-    QLabel *hintTitle = new QLabel(QString::fromUtf8("<b>💡 Подсказки для успешного подключения:</b>"), hintBox);
+    QLabel *hintTitle = new QLabel(QString::fromUtf8("<b>Подсказки для успешного подключения:</b>"), hintBox);
     hintTitle->setStyleSheet("color: #38BDF8; font-size: 12px;");
     hintLayout->addWidget(hintTitle);
 
@@ -918,7 +904,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     connect(btnManualRefresh, &QPushButton::clicked, this, &AppleIpswWidget::scanDevices);
     s1Bar->addWidget(btnManualRefresh);
 
-    m_btnSimpleStep1Next = new QPushButton(QString::fromUtf8("Продолжить: Выбор режима и прошивка ➔"), step1);
+    m_btnSimpleStep1Next = new QPushButton(QString::fromUtf8("Продолжить: Выбор режима и прошивка"), step1);
     m_btnSimpleStep1Next->setObjectName(QStringLiteral("ipswBtnStep1Next"));
     m_btnSimpleStep1Next->setCursor(Qt::PointingHandCursor);
     m_btnSimpleStep1Next->setStyleSheet(
@@ -935,9 +921,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     QScrollArea *s1Scroll = createWizardScrollArea(step1, m_simpleStepStack);
     m_simpleStepStack->addWidget(s1Scroll);
 
-    // -------------------------------------------------------------
-    // STEP 2: Auto settings, Reset mode & Checksum Verification
-    // -------------------------------------------------------------
+    // Step 2: Settings and checksum
     QWidget *step2 = new QWidget();
     QVBoxLayout *s2Layout = new QVBoxLayout(step2);
     s2Layout->setContentsMargins(4, 4, 4, 12);
@@ -950,7 +934,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QLabel *s2Title = new QLabel(
         QString::fromUtf8(
-            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>⚙ Шаг 2: Автонастройки, режим "
+            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>Шаг 2: Автонастройки, режим "
             "восстановления и проверка IPSW</span>"),
         s2Card);
     s2CardLayout->addWidget(s2Title);
@@ -1039,7 +1023,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     QVBoxLayout *fwLayout = new QVBoxLayout(fwCard);
     fwLayout->setSpacing(8);
 
-    QLabel *fwHead = new QLabel(QString::fromUtf8("<b>📦 Официальная прошивка Apple IPSW:</b>"), fwCard);
+    QLabel *fwHead = new QLabel(QString::fromUtf8("<b>Официальная прошивка Apple IPSW:</b>"), fwCard);
     fwHead->setStyleSheet("color: #38BDF8; font-size: 12px;");
     fwLayout->addWidget(fwHead);
 
@@ -1055,12 +1039,12 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QHBoxLayout *scHead = new QHBoxLayout();
     QLabel *scTitle
-        = new QLabel(QString::fromUtf8("<b>🔒 Контроль целостности (SHA-1 Checksum):</b>"), m_simpleChecksumCard);
+        = new QLabel(QString::fromUtf8("<b>Контроль целостности (SHA-1 Checksum):</b>"), m_simpleChecksumCard);
     scTitle->setStyleSheet("color: #94A3B8; font-size: 11.5px;");
     scHead->addWidget(scTitle);
     scHead->addStretch();
 
-    m_btnSimpleVerifyChecksum = new QPushButton(QString::fromUtf8("🔍 Сверить SHA-1"), m_simpleChecksumCard);
+    m_btnSimpleVerifyChecksum = new QPushButton(QString::fromUtf8("Сверить SHA-1"), m_simpleChecksumCard);
     m_btnSimpleVerifyChecksum->setCursor(Qt::PointingHandCursor);
     m_btnSimpleVerifyChecksum->setStyleSheet(
         "background-color: #141C2E; border: 1px solid #38BDF8; color: #38BDF8; padding: 4px 10px; font-weight: 600; "
@@ -1068,7 +1052,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     connect(m_btnSimpleVerifyChecksum, &QPushButton::clicked, this, &AppleIpswWidget::onStartChecksumVerification);
     scHead->addWidget(m_btnSimpleVerifyChecksum);
 
-    m_btnSimpleCancelChecksum = new QPushButton(QString::fromUtf8("⏹ Отмена"), m_simpleChecksumCard);
+    m_btnSimpleCancelChecksum = new QPushButton(QString::fromUtf8("Отмена"), m_simpleChecksumCard);
     m_btnSimpleCancelChecksum->setCursor(Qt::PointingHandCursor);
     m_btnSimpleCancelChecksum->setStyleSheet(
         "background-color: #7F1D1D; border: 1px solid #EF4444; color: #FFFFFF; padding: 4px 10px; font-weight: 600; "
@@ -1096,7 +1080,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QLabel *safetyLbl = new QLabel(
         QString::fromUtf8(
-            "⚠️ <b>Безопасность:</b> Убедитесь, что заряд аккумулятора iPhone не менее 50%, и не отключайте кабель во "
+            "<b>Безопасность:</b> Убедитесь, что заряд аккумулятора iPhone не менее 50%, и не отключайте кабель во "
             "время прошивки."),
         s2Card);
     safetyLbl->setStyleSheet(
@@ -1108,7 +1092,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     s2Layout->addWidget(s2Card);
 
     QHBoxLayout *s2Bar = new QHBoxLayout();
-    m_btnSimpleStep2Back = new QPushButton(QString::fromUtf8("⬅ Назад к устройству"), step2);
+    m_btnSimpleStep2Back = new QPushButton(QString::fromUtf8("Назад к устройству"), step2);
     m_btnSimpleStep2Back->setObjectName(QStringLiteral("ipswBtnStep2Back"));
     m_btnSimpleStep2Back->setCursor(Qt::PointingHandCursor);
     m_btnSimpleStep2Back->setStyleSheet(
@@ -1118,7 +1102,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     s2Bar->addStretch();
 
-    m_btnSimpleStep2Start = new QPushButton(QString::fromUtf8("⚡ Начать восстановление ➔"), step2);
+    m_btnSimpleStep2Start = new QPushButton(QString::fromUtf8("Начать восстановление"), step2);
     m_btnSimpleStep2Start->setObjectName(QStringLiteral("ipswBtnStep2Start"));
     m_btnSimpleStep2Start->setCursor(Qt::PointingHandCursor);
     m_btnSimpleStep2Start->setStyleSheet(
@@ -1133,9 +1117,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     QScrollArea *s2Scroll = createWizardScrollArea(step2, m_simpleStepStack);
     m_simpleStepStack->addWidget(s2Scroll);
 
-    // -------------------------------------------------------------
-    // STEP 3: Progress & Execution
-    // -------------------------------------------------------------
+    // Step 3: Progress
     QWidget *step3 = new QWidget();
     QVBoxLayout *s3Layout = new QVBoxLayout(step3);
     s3Layout->setContentsMargins(4, 4, 4, 12);
@@ -1148,7 +1130,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QLabel *s3Title = new QLabel(
         QString::fromUtf8(
-            "<span style='font-size: 16px; font-weight: bold; color: #FFFFFF;'>⚡ Шаг 3: Процесс восстановления "
+            "<span style='font-size: 16px; font-weight: bold; color: #FFFFFF;'>Шаг 3: Процесс восстановления "
             "iPhone</span>"),
         s3Card);
     s3CardLayout->addWidget(s3Title);
@@ -1189,7 +1171,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     QHBoxLayout *s3Bar = new QHBoxLayout();
 
-    m_btnSimpleCancel = new QPushButton(QString::fromUtf8("⏹ Отмена операции"), step3);
+    m_btnSimpleCancel = new QPushButton(QString::fromUtf8("Отмена операции"), step3);
     m_btnSimpleCancel->setObjectName(QStringLiteral("ipswBtnSimpleCancel"));
     m_btnSimpleCancel->setCursor(Qt::PointingHandCursor);
     m_btnSimpleCancel->setStyleSheet(
@@ -1199,7 +1181,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
 
     s3Bar->addStretch();
 
-    m_btnSimpleRetry = new QPushButton(QString::fromUtf8("🔄 Повторить попытку"), step3);
+    m_btnSimpleRetry = new QPushButton(QString::fromUtf8("Повторить попытку"), step3);
     m_btnSimpleRetry->setObjectName(QStringLiteral("ipswBtnSimpleRetry"));
     m_btnSimpleRetry->setCursor(Qt::PointingHandCursor);
     m_btnSimpleRetry->setStyleSheet(
@@ -1222,9 +1204,7 @@ void AppleIpswWidget::setupSimpleWizardPage()
     updateSimpleWizardStep1();
 }
 
-// -------------------------------------------------------------
-// 2. ADVANCED MODE (Расширенный пошаговый экспертный режим)
-// -------------------------------------------------------------
+// Advanced mode
 void AppleIpswWidget::updateAdvStepPills(int step)
 {
     if (!m_lblAdvPill1 || !m_lblAdvPill2 || !m_lblAdvPill3)
@@ -1294,9 +1274,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     m_advancedStepStack = new QStackedWidget(advPage);
 
-    // -------------------------------------------------------------
-    // ADVANCED STEP 1: Catalog, Download Manager & Storage
-    // -------------------------------------------------------------
+    // Advanced step 1: Catalog and storage
     QWidget *advStep1 = new QWidget();
     QVBoxLayout *a1Layout = new QVBoxLayout(advStep1);
     a1Layout->setContentsMargins(4, 4, 4, 12);
@@ -1330,7 +1308,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     filterRow->addWidget(m_comboDeviceModel);
 
     m_editCatalogFilter = new QLineEdit(tabCatalog);
-    m_editCatalogFilter->setPlaceholderText(QString::fromUtf8("🔍 Фильтр версии iOS или сборок..."));
+    m_editCatalogFilter->setPlaceholderText(QString::fromUtf8("Фильтр версии iOS или сборок..."));
     m_editCatalogFilter->setClearButtonEnabled(true);
     connect(m_editCatalogFilter, &QLineEdit::textChanged, this, &AppleIpswWidget::onFilterCatalogChanged);
     filterRow->addWidget(m_editCatalogFilter);
@@ -1340,7 +1318,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_chkOnlySigned, &QCheckBox::toggled, this, &AppleIpswWidget::onFilterCatalogChanged);
     filterRow->addWidget(m_chkOnlySigned);
 
-    m_btnRefreshCatalog = new QPushButton(QString::fromUtf8("🔄 Обновить"), tabCatalog);
+    m_btnRefreshCatalog = new QPushButton(QString::fromUtf8("Обновить"), tabCatalog);
     m_btnRefreshCatalog->setObjectName(QStringLiteral("ipswBtnRefreshCatalog"));
     m_btnRefreshCatalog->setCursor(Qt::PointingHandCursor);
     connect(m_btnRefreshCatalog, &QPushButton::clicked, this, &AppleIpswWidget::onRefreshCatalogClicked);
@@ -1391,7 +1369,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     m_advChecksumProgress->setVisible(false);
     accLayout->addWidget(m_advChecksumProgress);
 
-    m_btnAdvVerifyChecksum = new QPushButton(QString::fromUtf8("🔍 Сверить SHA-1"), m_advChecksumCard);
+    m_btnAdvVerifyChecksum = new QPushButton(QString::fromUtf8("Сверить SHA-1"), m_advChecksumCard);
     m_btnAdvVerifyChecksum->setCursor(Qt::PointingHandCursor);
     m_btnAdvVerifyChecksum->setStyleSheet(
         "background-color: #141C2E; border: 1px solid #38BDF8; color: #38BDF8; padding: 4px 10px; font-weight: 600; "
@@ -1399,7 +1377,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_btnAdvVerifyChecksum, &QPushButton::clicked, this, &AppleIpswWidget::onStartChecksumVerification);
     accLayout->addWidget(m_btnAdvVerifyChecksum);
 
-    m_btnAdvCancelChecksum = new QPushButton(QString::fromUtf8("⏹ Отмена"), m_advChecksumCard);
+    m_btnAdvCancelChecksum = new QPushButton(QString::fromUtf8("Отмена"), m_advChecksumCard);
     m_btnAdvCancelChecksum->setCursor(Qt::PointingHandCursor);
     m_btnAdvCancelChecksum->setStyleSheet(
         "background-color: #7F1D1D; border: 1px solid #EF4444; color: #FFFFFF; padding: 4px 10px; font-weight: 600; "
@@ -1437,7 +1415,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_firmwareTable, &QTableWidget::cellDoubleClicked, this, &AppleIpswWidget::onFirmwareSelected);
     tcLayout->addWidget(m_firmwareTable);
 
-    m_tabWidget->addTab(tabCatalog, QString::fromUtf8("🌐 Каталог прошивок онлайн"));
+    m_tabWidget->addTab(tabCatalog, QString::fromUtf8("Каталог прошивок онлайн"));
 
     // Tab 2: Storage Manager
     QWidget *tabStorage = new QWidget(m_tabWidget);
@@ -1462,7 +1440,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     sbLayout->addWidget(m_lblDiskSpace);
     sbLayout->addSpacing(8);
 
-    m_btnOpenFolder = new QPushButton(QString::fromUtf8("📂 Открыть папку"), storageBar);
+    m_btnOpenFolder = new QPushButton(QString::fromUtf8("Открыть папку"), storageBar);
     m_btnOpenFolder->setObjectName(QStringLiteral("ipswBtnOpenFolder"));
     m_btnOpenFolder->setCursor(Qt::PointingHandCursor);
     connect(m_btnOpenFolder, &QPushButton::clicked, this, &AppleIpswWidget::onOpenFolderClicked);
@@ -1474,7 +1452,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_btnChangeFolder, &QPushButton::clicked, this, &AppleIpswWidget::onChangeFolderClicked);
     sbLayout->addWidget(m_btnChangeFolder);
 
-    m_btnRescanLocal = new QPushButton(QString::fromUtf8("🔄 Обновить"), storageBar);
+    m_btnRescanLocal = new QPushButton(QString::fromUtf8("Обновить"), storageBar);
     m_btnRescanLocal->setObjectName(QStringLiteral("ipswBtnRescanLocal"));
     m_btnRescanLocal->setCursor(Qt::PointingHandCursor);
     connect(m_btnRescanLocal, &QPushButton::clicked, this, &AppleIpswWidget::scanLocalFirmwares);
@@ -1506,13 +1484,13 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     m_localFirmwareTable->setSelectionMode(QAbstractItemView::SingleSelection);
     tsLayout->addWidget(m_localFirmwareTable);
 
-    m_tabWidget->addTab(tabStorage, QString::fromUtf8("💾 Менеджер локального хранилища IPSW"));
+    m_tabWidget->addTab(tabStorage, QString::fromUtf8("Менеджер локального хранилища IPSW"));
 
     a1Layout->addWidget(m_tabWidget);
 
     QHBoxLayout *a1Bar = new QHBoxLayout();
     a1Bar->addStretch();
-    m_btnAdvStep1Next = new QPushButton(QString::fromUtf8("Далее: Режим сброса и настройки ➔"), advStep1);
+    m_btnAdvStep1Next = new QPushButton(QString::fromUtf8("Далее: Режим сброса и настройки"), advStep1);
     m_btnAdvStep1Next->setObjectName(QStringLiteral("ipswBtnAdvStep1Next"));
     m_btnAdvStep1Next->setCursor(Qt::PointingHandCursor);
     m_btnAdvStep1Next->setStyleSheet(
@@ -1527,9 +1505,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     QScrollArea *a1Scroll = createWizardScrollArea(advStep1, m_advancedStepStack);
     m_advancedStepStack->addWidget(a1Scroll);
 
-    // -------------------------------------------------------------
-    // ADVANCED STEP 2: Fine-Tuning Reset Mode & Parameters
-    // -------------------------------------------------------------
+    // Advanced step 2: Reset mode and options
     QWidget *advStep2 = new QWidget();
     QVBoxLayout *a2Layout = new QVBoxLayout(advStep2);
     a2Layout->setContentsMargins(4, 4, 4, 12);
@@ -1542,7 +1518,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     QLabel *a2Title = new QLabel(
         QString::fromUtf8(
-            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>🛠 Этап 2: Тонкая настройка режима "
+            "<span style='font-size: 15px; font-weight: bold; color: #FFFFFF;'>Этап 2: Тонкая настройка режима "
             "прошивки</span>"),
         a2Card);
     a2CardLayout->addWidget(a2Title);
@@ -1611,7 +1587,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     a2Layout->addWidget(a2Card);
 
     QHBoxLayout *a2Bar = new QHBoxLayout();
-    m_btnAdvStep2Back = new QPushButton(QString::fromUtf8("⬅ Назад к каталогу"), advStep2);
+    m_btnAdvStep2Back = new QPushButton(QString::fromUtf8("Назад к каталогу"), advStep2);
     m_btnAdvStep2Back->setObjectName(QStringLiteral("ipswBtnAdvStep2Back"));
     m_btnAdvStep2Back->setCursor(Qt::PointingHandCursor);
     m_btnAdvStep2Back->setStyleSheet(
@@ -1621,7 +1597,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     a2Bar->addStretch();
 
-    m_btnAdvStep2Next = new QPushButton(QString::fromUtf8("Далее: Управление устройством и запуск ➔"), advStep2);
+    m_btnAdvStep2Next = new QPushButton(QString::fromUtf8("Далее: Управление устройством и запуск"), advStep2);
     m_btnAdvStep2Next->setObjectName(QStringLiteral("ipswBtnAdvStep2Next"));
     m_btnAdvStep2Next->setCursor(Qt::PointingHandCursor);
     m_btnAdvStep2Next->setStyleSheet(
@@ -1636,9 +1612,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     QScrollArea *a2Scroll = createWizardScrollArea(advStep2, m_advancedStepStack);
     m_advancedStepStack->addWidget(a2Scroll);
 
-    // -------------------------------------------------------------
-    // ADVANCED STEP 3: Device check, Flashing & Cyber Terminal
-    // -------------------------------------------------------------
+    // Advanced step 3: Device check and flashing
     QWidget *advStep3 = new QWidget();
     QVBoxLayout *a3Layout = new QVBoxLayout(advStep3);
     a3Layout->setContentsMargins(4, 4, 4, 12);
@@ -1701,19 +1675,19 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     actionsTitle->setStyleSheet("color: #94A3B8; font-weight: bold; font-size: 11px;");
     cardLayout->addWidget(actionsTitle);
 
-    m_btnExitRecovery = new QPushButton(QString::fromUtf8("🚪 Выйти из Recovery"), m_deviceCardWidget);
+    m_btnExitRecovery = new QPushButton(QString::fromUtf8("Выйти из Recovery"), m_deviceCardWidget);
     m_btnExitRecovery->setObjectName(QStringLiteral("ipswBtnExitRecovery"));
     m_btnExitRecovery->setCursor(Qt::PointingHandCursor);
     connect(m_btnExitRecovery, &QPushButton::clicked, this, &AppleIpswWidget::onExitRecoveryClicked);
     cardLayout->addWidget(m_btnExitRecovery);
 
-    m_btnEnterRecovery = new QPushButton(QString::fromUtf8("⚡ Войти в Recovery"), m_deviceCardWidget);
+    m_btnEnterRecovery = new QPushButton(QString::fromUtf8("Войти в Recovery"), m_deviceCardWidget);
     m_btnEnterRecovery->setObjectName(QStringLiteral("ipswBtnEnterRecovery"));
     m_btnEnterRecovery->setCursor(Qt::PointingHandCursor);
     connect(m_btnEnterRecovery, &QPushButton::clicked, this, &AppleIpswWidget::onEnterRecoveryClicked);
     cardLayout->addWidget(m_btnEnterRecovery);
 
-    m_btnReboot = new QPushButton(QString::fromUtf8("🔄 Перезагрузить устройство"), m_deviceCardWidget);
+    m_btnReboot = new QPushButton(QString::fromUtf8("Перезагрузить устройство"), m_deviceCardWidget);
     m_btnReboot->setObjectName(QStringLiteral("ipswBtnReboot"));
     m_btnReboot->setCursor(Qt::PointingHandCursor);
     connect(m_btnReboot, &QPushButton::clicked, this, &AppleIpswWidget::onRebootClicked);
@@ -1757,7 +1731,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
 
     QHBoxLayout *ctrlBtns = new QHBoxLayout();
 
-    m_btnAdvStep3Back = new QPushButton(QString::fromUtf8("⬅ Назад"), execBox);
+    m_btnAdvStep3Back = new QPushButton(QString::fromUtf8("Назад"), execBox);
     m_btnAdvStep3Back->setObjectName(QStringLiteral("ipswBtnAdvStep3Back"));
     m_btnAdvStep3Back->setCursor(Qt::PointingHandCursor);
     m_btnAdvStep3Back->setStyleSheet(
@@ -1765,7 +1739,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_btnAdvStep3Back, &QPushButton::clicked, this, &AppleIpswWidget::onAdvStep2Back);
     ctrlBtns->addWidget(m_btnAdvStep3Back);
 
-    m_btnStartFlash = new QPushButton(QString::fromUtf8("⚡ НАЧАТЬ ПРОШИВКУ"), execBox);
+    m_btnStartFlash = new QPushButton(QString::fromUtf8("НАЧАТЬ ПРОШИВКУ"), execBox);
     m_btnStartFlash->setObjectName(QStringLiteral("ipswBtnStartFlash"));
     m_btnStartFlash->setCursor(Qt::PointingHandCursor);
     m_btnStartFlash->setStyleSheet(
@@ -1775,7 +1749,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_btnStartFlash, &QPushButton::clicked, this, &AppleIpswWidget::onStartFlashClicked);
     ctrlBtns->addWidget(m_btnStartFlash, 2);
 
-    m_btnCancelFlash = new QPushButton(QString::fromUtf8("⏹ Отмена"), execBox);
+    m_btnCancelFlash = new QPushButton(QString::fromUtf8("Отмена"), execBox);
     m_btnCancelFlash->setObjectName(QStringLiteral("ipswBtnCancelFlash"));
     m_btnCancelFlash->setCursor(Qt::PointingHandCursor);
     m_btnCancelFlash->setStyleSheet(
@@ -1786,7 +1760,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     connect(m_btnCancelFlash, &QPushButton::clicked, this, &AppleIpswWidget::onCancelFlashClicked);
     ctrlBtns->addWidget(m_btnCancelFlash);
 
-    m_btnAdvRetry = new QPushButton(QString::fromUtf8("🔄 Повторить"), execBox);
+    m_btnAdvRetry = new QPushButton(QString::fromUtf8("Повторить"), execBox);
     m_btnAdvRetry->setObjectName(QStringLiteral("ipswBtnAdvRetry"));
     m_btnAdvRetry->setCursor(Qt::PointingHandCursor);
     m_btnAdvRetry->setStyleSheet(
@@ -1820,14 +1794,14 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     thLayout->addWidget(termTitle);
     thLayout->addStretch();
 
-    QPushButton *btnCopyLog = new QPushButton(QString::fromUtf8("📋 Копировать"), termHead);
+    QPushButton *btnCopyLog = new QPushButton(QString::fromUtf8("Копировать"), termHead);
     btnCopyLog->setCursor(Qt::PointingHandCursor);
     btnCopyLog->setStyleSheet(
         "background: transparent; border: 1px solid #334155; color: #94A3B8; padding: 2px 8px; font-size: 11px;");
     connect(btnCopyLog, &QPushButton::clicked, this, &AppleIpswWidget::onCopyLogClicked);
     thLayout->addWidget(btnCopyLog);
 
-    QPushButton *btnClearLog = new QPushButton(QString::fromUtf8("🗑 Очистить"), termHead);
+    QPushButton *btnClearLog = new QPushButton(QString::fromUtf8("Очистить"), termHead);
     btnClearLog->setCursor(Qt::PointingHandCursor);
     btnClearLog->setStyleSheet(
         "background: transparent; border: 1px solid #334155; color: #94A3B8; padding: 2px 8px; font-size: 11px;");
@@ -1861,9 +1835,7 @@ void AppleIpswWidget::setupAdvancedWizardPage()
     updateDeviceCard();
 }
 
-// -------------------------------------------------------------
-// Checksum Verification Methods
-// -------------------------------------------------------------
+// Checksum verification
 void AppleIpswWidget::startChecksumForFile(
     const QString &filePath, const QString &expectedSha1, const QString &expectedMd5)
 {
@@ -1992,7 +1964,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_simpleChecksumProgress->setVisible(false);
                 m_btnSimpleCancelChecksum->setVisible(false);
                 m_btnSimpleVerifyChecksum->setVisible(true);
-                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("🔍 Сверить SHA-1"));
+                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("Сверить SHA-1"));
                 if (!m_selectedFirmware.sha1sum.isEmpty())
                 {
                     m_lblSimpleChecksumStatus->setText(
@@ -2020,7 +1992,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_simpleChecksumProgress->setVisible(false);
                 m_btnSimpleCancelChecksum->setVisible(false);
                 m_btnSimpleVerifyChecksum->setVisible(true);
-                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("🔄 Перепроверить"));
+                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("Перепроверить"));
                 m_lblSimpleChecksumStatus->setText(
                     QString::fromUtf8(
                         "✔ <b>Хеш SHA-1 подтвержден!</b> Файл на 100% целостен и совпадает с официальным реестром "
@@ -2035,10 +2007,10 @@ void AppleIpswWidget::updateChecksumUi()
                 m_simpleChecksumProgress->setVisible(false);
                 m_btnSimpleCancelChecksum->setVisible(false);
                 m_btnSimpleVerifyChecksum->setVisible(true);
-                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("🔄 Повторить сверку"));
+                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("Повторить сверку"));
                 m_lblSimpleChecksumStatus->setText(
                     QString::fromUtf8(
-                        "⚠ <b>ОШИБКА ЦЕЛОСТНОСТИ!</b> Контрольная сумма файла НЕ совпадает с официальной!<br>Вычислен: "
+                        "<b>ОШИБКА ЦЕЛОСТНОСТИ!</b> Контрольная сумма файла НЕ совпадает с официальной!<br>Вычислен: "
                         "<span style='font-family: monospace;'>%1</span><br>Ожидался:  <span style='font-family: "
                         "monospace;'>%2</span>")
                         .arg(m_currentCalculatedSha1, m_currentExpectedSha1));
@@ -2051,7 +2023,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_simpleChecksumProgress->setVisible(false);
                 m_btnSimpleCancelChecksum->setVisible(false);
                 m_btnSimpleVerifyChecksum->setVisible(true);
-                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("🔄 Перепроверить"));
+                m_btnSimpleVerifyChecksum->setText(QString::fromUtf8("Перепроверить"));
                 m_lblSimpleChecksumStatus->setText(
                     QString::fromUtf8(
                         "✔ Вычислен SHA-1: <span style='font-family: monospace; color: #38BDF8;'>%1</span> (MD5: %2)")
@@ -2083,7 +2055,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_advChecksumProgress->setVisible(false);
                 m_btnAdvCancelChecksum->setVisible(false);
                 m_btnAdvVerifyChecksum->setVisible(true);
-                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("🔍 Сверить SHA-1"));
+                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("Сверить SHA-1"));
                 if (!m_selectedFirmware.sha1sum.isEmpty())
                 {
                     m_lblAdvChecksumStatus->setText(
@@ -2110,7 +2082,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_advChecksumProgress->setVisible(false);
                 m_btnAdvCancelChecksum->setVisible(false);
                 m_btnAdvVerifyChecksum->setVisible(true);
-                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("🔄 Перепроверить"));
+                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("Перепроверить"));
                 m_lblAdvChecksumStatus->setText(
                     QString::fromUtf8(
                         "✔ <b>SHA-1 Валиден (100% совпадение):</b> <span style='font-family: monospace; color: "
@@ -2123,10 +2095,10 @@ void AppleIpswWidget::updateChecksumUi()
                 m_advChecksumProgress->setVisible(false);
                 m_btnAdvCancelChecksum->setVisible(false);
                 m_btnAdvVerifyChecksum->setVisible(true);
-                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("🔄 Повторить сверку"));
+                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("Повторить сверку"));
                 m_lblAdvChecksumStatus->setText(
                     QString::fromUtf8(
-                        "⚠ <b>НЕСОВПАДЕНИЕ ХЕША:</b> <span style='font-family: monospace;'>%1</span> (Ожидался: %2)")
+                        "<b>НЕСОВПАДЕНИЕ ХЕША:</b> <span style='font-family: monospace;'>%1</span> (Ожидался: %2)")
                         .arg(m_currentCalculatedSha1, m_currentExpectedSha1));
                 m_lblAdvChecksumStatus->setStyleSheet("color: #F87171; font-size: 11px;");
                 break;
@@ -2135,7 +2107,7 @@ void AppleIpswWidget::updateChecksumUi()
                 m_advChecksumProgress->setVisible(false);
                 m_btnAdvCancelChecksum->setVisible(false);
                 m_btnAdvVerifyChecksum->setVisible(true);
-                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("🔄 Перепроверить"));
+                m_btnAdvVerifyChecksum->setText(QString::fromUtf8("Перепроверить"));
                 m_lblAdvChecksumStatus->setText(
                     QString::fromUtf8("✔ SHA-1: <span style='font-family: monospace; color: #38BDF8;'>%1</span>")
                         .arg(m_currentCalculatedSha1));
@@ -2164,7 +2136,7 @@ void AppleIpswWidget::updateChecksumUi()
                     "8px; font-size: 11px; font-weight: 600;");
                 break;
             case ChecksumStatus::Calculating:
-                m_lblAdvStep3ChecksumBadge->setText(QString::fromUtf8("⏳ Идет сверка SHA-1..."));
+                m_lblAdvStep3ChecksumBadge->setText(QString::fromUtf8("Идет сверка SHA-1..."));
                 m_lblAdvStep3ChecksumBadge->setStyleSheet(
                     "background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid #0284C7; padding: 2px "
                     "8px; font-size: 11px; font-weight: 600;");
@@ -2176,7 +2148,7 @@ void AppleIpswWidget::updateChecksumUi()
                     "8px; font-size: 11px; font-weight: 600;");
                 break;
             case ChecksumStatus::Mismatch:
-                m_lblAdvStep3ChecksumBadge->setText(QString::fromUtf8("⚠ ХЕШ ПОВРЕЖДЕН!"));
+                m_lblAdvStep3ChecksumBadge->setText(QString::fromUtf8("ХЕШ ПОВРЕЖДЕН!"));
                 m_lblAdvStep3ChecksumBadge->setStyleSheet(
                     "background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid #DC2626; padding: 2px 8px; "
                     "font-size: 11px; font-weight: bold;");
@@ -2197,9 +2169,7 @@ void AppleIpswWidget::updateChecksumUi()
     }
 }
 
-// -------------------------------------------------------------
-// Simple Wizard Handlers
-// -------------------------------------------------------------
+// Simple wizard handlers
 void AppleIpswWidget::updateSimpleWizardStep1()
 {
     if (!m_lblSimpleUsbStatus || !m_lblSimpleDetectedModel || !m_btnSimpleStep1Next)
@@ -2207,7 +2177,7 @@ void AppleIpswWidget::updateSimpleWizardStep1()
 
     if (m_device.isEmpty())
     {
-        m_lblSimpleUsbStatus->setText(QString::fromUtf8("⏳ Ожидание подключения iPhone / iPad по USB..."));
+        m_lblSimpleUsbStatus->setText(QString::fromUtf8("Ожидание подключения iPhone / iPad по USB..."));
         m_lblSimpleUsbStatus->setStyleSheet(
             "background: rgba(245, 158, 11, 0.1); color: #FBBF24; font-size: 12.5px; font-weight: bold; padding: 12px; "
             "border: 1px solid #D97706;");
@@ -2278,7 +2248,7 @@ void AppleIpswWidget::updateSimpleWizardStep2()
                        ? m_device.displayName
                        : (!m_device.marketingName.isEmpty() ? m_device.marketingName : m_device.model);
     m_lblSimpleDeviceSummary->setText(
-        QString::fromUtf8("📱 Выбранное устройство: <b>%1</b> (Режим: %2 * ECID: %3)")
+        QString::fromUtf8("Выбранное устройство: <b>%1</b> (Режим: %2 * ECID: %3)")
             .arg(name, m_device.modeString(), !m_device.ecid.isEmpty() ? m_device.ecid : "-"));
 
     IpswFirmwareInfo bestSigned;
@@ -2318,7 +2288,7 @@ void AppleIpswWidget::updateSimpleWizardStep2()
         {
             m_lblSimpleAutoIpswInfo->setText(
                 QString::fromUtf8(
-                    "⬇ Актуальная официальная прошивка Apple: <b>iOS %1 (Сборка %2)</b> [Размер: %3]. Будет загружена "
+                    "Актуальная официальная прошивка Apple: <b>iOS %1 (Сборка %2)</b> [Размер: %3]. Будет загружена "
                     "автоматически с серверов Apple перед установкой.")
                     .arg(bestSigned.version, bestSigned.buildid, formatFileSize(bestSigned.size)));
             m_lblSimpleAutoIpswInfo->setStyleSheet("color: #38BDF8; font-size: 12px; padding: 6px;");
@@ -2329,7 +2299,7 @@ void AppleIpswWidget::updateSimpleWizardStep2()
     else
     {
         m_lblSimpleAutoIpswInfo->setText(
-            QString::fromUtf8("⏳ Запрос актуальной подписанной прошивки у серверов Apple..."));
+            QString::fromUtf8("Запрос актуальной подписанной прошивки у серверов Apple..."));
         m_lblSimpleAutoIpswInfo->setStyleSheet("color: #FBBF24; font-size: 12px; padding: 6px;");
         m_checksumStatus = ChecksumStatus::NotChecked;
         updateChecksumUi();
@@ -2458,9 +2428,7 @@ void AppleIpswWidget::onSimpleRetry()
     onSimpleStep2Start();
 }
 
-// -------------------------------------------------------------
-// Advanced Wizard Handlers
-// -------------------------------------------------------------
+// Advanced wizard handlers
 void AppleIpswWidget::onAdvStep1Next()
 {
     if (m_selectedIpswPath.isEmpty() || !QFile::exists(m_selectedIpswPath))
@@ -2498,7 +2466,7 @@ void AppleIpswWidget::onAdvStep1Next()
     if (m_lblAdvStep2FirmwareSummary)
     {
         m_lblAdvStep2FirmwareSummary->setText(
-            QString::fromUtf8("📦 Выбранный файл прошивки: <b>%1</b> (%2)")
+            QString::fromUtf8("Выбранный файл прошивки: <b>%1</b> (%2)")
                 .arg(QFileInfo(m_selectedIpswPath).fileName(), formatFileSize(QFileInfo(m_selectedIpswPath).size())));
     }
 }
@@ -2701,7 +2669,7 @@ void AppleIpswWidget::updateDiskSpaceInfo()
     QString dir = downloadDirectory();
     if (m_lblStoragePath)
     {
-        m_lblStoragePath->setText(QString::fromUtf8("📁 Каталог IPSW: <b>%1</b>").arg(dir));
+        m_lblStoragePath->setText(QString::fromUtf8("Каталог IPSW: <b>%1</b>").arg(dir));
         m_lblStoragePath->setToolTip(dir);
     }
 
@@ -2794,7 +2762,7 @@ void AppleIpswWidget::populateLocalFirmwareTable()
         cwLayout->setContentsMargins(4, 2, 4, 2);
         cwLayout->setSpacing(4);
 
-        QPushButton *btnCheckHash = new QPushButton(QString::fromUtf8("🔍 Сверить SHA-1"), checkWidget);
+        QPushButton *btnCheckHash = new QPushButton(QString::fromUtf8("Сверить SHA-1"), checkWidget);
         btnCheckHash->setStyleSheet(
             "background-color: #141C2E; color: #38BDF8; font-weight: 600; padding: 4px 8px; font-size: 11px; border: "
             "1px solid #1E293B;");
@@ -2812,7 +2780,7 @@ void AppleIpswWidget::populateLocalFirmwareTable()
         aLayout->setContentsMargins(4, 2, 4, 2);
         aLayout->setSpacing(6);
 
-        QPushButton *btnSelect = new QPushButton(QString::fromUtf8("⚡ Выбрать"), actionWidget);
+        QPushButton *btnSelect = new QPushButton(QString::fromUtf8("Выбрать"), actionWidget);
         btnSelect->setStyleSheet(
             "background-color: #0284C7; color: #FFFFFF; font-weight: bold; padding: 4px 8px; font-size: 11px; border: "
             "1px solid #38BDF8;");
@@ -2830,7 +2798,7 @@ void AppleIpswWidget::populateLocalFirmwareTable()
         });
         aLayout->addWidget(btnSelect);
 
-        QPushButton *btnDel = new QPushButton(QString::fromUtf8("🗑"), actionWidget);
+        QPushButton *btnDel = new QPushButton(QString::fromUtf8(""), actionWidget);
         btnDel->setStyleSheet(
             "background-color: #141C2E; color: #EF4444; font-weight: bold; padding: 4px 8px; font-size: 11px; border: "
             "1px solid #1E293B;");
@@ -3093,8 +3061,8 @@ void AppleIpswWidget::populateFirmwareTable()
 
         // 3: Signed Status
         QTableWidgetItem *signItem = new QTableWidgetItem(
-            fw.isSigned ? QString::fromUtf8("🟢 Подписывается Apple (Готова к установке)")
-                        : QString::fromUtf8("🔴 Не подписывается (Отказ TSS)"));
+            fw.isSigned ? QString::fromUtf8("Подписывается Apple (Готова к установке)")
+                        : QString::fromUtf8("Не подписывается (Отказ TSS)"));
         signItem->setFont(ThemeManager::uiFont(9, QFont::Bold));
         signItem->setForeground(fw.isSigned ? QColor("#34D399") : QColor("#F87171"));
         m_firmwareTable->setItem(row, 3, signItem);
@@ -3120,7 +3088,7 @@ void AppleIpswWidget::populateFirmwareTable()
             lblReady->setStyleSheet("color: #34D399; font-weight: bold; font-size: 11px;");
             actLayout->addWidget(lblReady);
 
-            QPushButton *btnUse = new QPushButton(QString::fromUtf8("⚡ Выбрать"), actionWidget);
+            QPushButton *btnUse = new QPushButton(QString::fromUtf8("Выбрать"), actionWidget);
             btnUse->setStyleSheet(
                 "background-color: #0284C7; color: #FFFFFF; font-weight: bold; padding: 4px 8px; font-size: 11px; "
                 "border: 1px solid #38BDF8;");
@@ -3130,7 +3098,7 @@ void AppleIpswWidget::populateFirmwareTable()
         else
         {
             QPushButton *btnAction = new QPushButton(
-                fw.isSigned ? QString::fromUtf8("⬇ Предзагрузить") : QString::fromUtf8("⬇ Скачать"), actionWidget);
+                fw.isSigned ? QString::fromUtf8("Предзагрузить") : QString::fromUtf8("Скачать"), actionWidget);
             btnAction->setStyleSheet(
                 fw.isSigned ? "background-color: #064E3B; color: #34D399; font-weight: bold; padding: 4px 8px; "
                               "font-size: 11px; border: 1px solid #059669;"
@@ -3678,14 +3646,14 @@ void AppleIpswWidget::showBetaDisclaimer()
             "<div style='line-height: 150%;'>"
             "<p style='margin-top: 0px;'>Данный сервис находится в статусе <b>активного бета-тестирования</b> "
             "(экспериментальный модуль).</p>"
-            "<p>⚠️ <b>Все действия вы принимаете исключительно на свой страх и риск!</b></p>"
+            "<p><b>Все действия вы принимаете исключительно на свой страх и риск!</b></p>"
             "<p>Программа полноценно поддерживает <b>скачивание официальных прошивок Apple IPSW</b> напрямую с "
             "серверов Apple и <b>проверку контрольных сумм (хешей SHA1 / MD5)</b>. "
             "Однако для непосредственной прошивки устройства разработчик настоятельно рекомендует использовать "
             "проверенное ПО - <b>3uTools</b> или официальный <b>Apple iTunes / Finder</b>.</p>"
             "<p style='color: #CBD5E1; background: rgba(15, 23, 42, 0.7); border-left: 3px solid #38BDF8; padding: 8px "
             "10px; margin: 10px 0;'>"
-            "ℹ️ <i>В ближайшее время модуль будет полностью финализирован. В настоящий момент у разработчика нет под "
+            "<i>В ближайшее время модуль будет полностью финализирован. В настоящий момент у разработчика нет под "
             "рукой физического устройства iPhone/iPad для аппаратного тестирования каждого сценария. "
             "Вы можете протестировать функционал и при желании сообщить разработчику о результатах.</i></p>"
             "<p style='margin-bottom: 0px;'>Спасибо за понимание и содействие развитию проекта!</p>"
@@ -3707,9 +3675,7 @@ void AppleIpswWidget::showBetaDisclaimer()
     dlg.exec();
 }
 
-// -------------------------------------------------------------
-// AppleIpswService Implementation
-// -------------------------------------------------------------
+// AppleIpswService
 AppleIpswService::AppleIpswService(QObject *parent)
     : Service(DeviceConnectType::Apple, parent)
 {

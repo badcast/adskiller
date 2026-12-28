@@ -178,11 +178,6 @@ void RunningAppIconsStrip::paintEvent(QPaintEvent *)
     p.fillRect(width() - 36, 0, 36, height(), fadeR);
 }
 
-// ============================================================================
-// StorageCacheCleanWorker Implementation
-// Background ADB execution worker for cache, thumbnails, and background apps
-// ============================================================================
-
 class StorageCacheCleanWorker : public QObject
 {
     Q_OBJECT
@@ -213,7 +208,7 @@ public slots:
 
         if (m_devId.isEmpty() || Adb::deviceStatus(m_devId) != DEVICE)
         {
-            emit sigLog("❌ Ошибка: Android-устройство не подключено или не авторизовано.", 2);
+            emit sigLog("Ошибка: Android-устройство не подключено или не авторизовано.", 2);
             emit sigFinished(false, "Устройство не подключено");
             return;
         }
@@ -221,14 +216,14 @@ public slots:
         AdbFileIO fileIO(m_devId);
         if (!fileIO.isConnect())
         {
-            emit sigLog("❌ Ошибка: Не удалось установить adb-соединение с устройством.", 2);
+            emit sigLog("Ошибка: Не удалось установить adb-соединение с устройством.", 2);
             emit sigFinished(false, "Сбой соединения ADB");
             return;
         }
 
         emit sigProgress(5, "Сбор данных", "", QPixmap(), "Анализ файловой системы и приложений...");
 
-        // 1. Read initial storage state
+        // Read initial storage state
         auto sysInfoBefore = fileIO.getInfo();
         if (sysInfoBefore)
         {
@@ -236,15 +231,15 @@ public slots:
             qint64 usedMb = sysInfoBefore->diskUsed / (1024 * 1024);
             qint64 freeMb = qMax<qint64>(0, totalMb - usedMb);
             emit sigLog(
-                QString("📊 Хранилище: Занято %1 МБ / Всего %2 МБ (Свободно: %3 МБ)")
+                QString("Хранилище: Занято %1 МБ / Всего %2 МБ (Свободно: %3 МБ)")
                     .arg(usedMb)
                     .arg(totalMb)
                     .arg(freeMb),
                 0);
         }
 
-        // 2. Scan packages
-        emit sigLog("🔍 Получение списка установленных сторонних приложений...", 0);
+        // Scan packages
+        emit sigLog("Получение списка установленных сторонних приложений...", 0);
         QList<AdbPackageInfo> packages = fileIO.getPackageList();
 
         // Filter 3rd party packages
@@ -257,7 +252,7 @@ public slots:
         if (userPackages.isEmpty())
             userPackages = packages; // fallback if all marked system
 
-        emit sigLog(QString("📦 Найдено приложений для оптимизации: %1").arg(userPackages.size()), 0);
+        emit sigLog(QString("Найдено приложений для оптимизации: %1").arg(userPackages.size()), 0);
 
         int totalApps = userPackages.size();
         int stoppedCount = 0;
@@ -265,7 +260,7 @@ public slots:
         int thumbnailsCount = 0;
         qint64 thumbnailsFreed = 0;
 
-        // 3. Process Applications: Stop background & Clean App Caches
+        // Stop background apps and clean caches
         int processedApps = 0;
         for (const auto &pkg : userPackages)
         {
@@ -289,7 +284,7 @@ public slots:
 
             emit sigAppIconDiscovered(pkg.packageName, appIcon);
 
-            // Step 3a: Force-stop background app
+            // Force-stop background app
             if (m_stopApps)
             {
                 emit sigProgress(
@@ -309,7 +304,7 @@ public slots:
                 }
             }
 
-            // Step 3b: Clean app cache (/data/data/<pkg>/cache, /sdcard/Android/data/<pkg>/cache)
+            // Clean app cache (/data/data/<pkg>/cache, /sdcard/Android/data/<pkg>/cache)
             if (m_cleanCache)
             {
                 emit sigProgress(
@@ -342,10 +337,10 @@ public slots:
             QThread::msleep(35);
         }
 
-        // 4. Clean Thumbnails via AdbFileIO
+        // Clean thumbnails via AdbFileIO
         if (m_cleanThumbnails && !m_stopped)
         {
-            emit sigLog("🖼️ Очистка кэша миниатюр", 0);
+            emit sigLog("Очистка кэша миниатюр", 0);
             emit sigProgress(
                 60, "Миниатюры", "thumbnails", QPixmap(":/svg/hard-drive"), "Удаление кэша .thumbnails...");
 
@@ -422,27 +417,27 @@ public slots:
                               << "-rf" << "{}" << "+");
         }
 
-        // 5. Clean Temporary System Files
+        // Clean temporary system files
         if (m_cleanTemp && !m_stopped)
         {
             emit sigProgress(
                 85, "Системный мусор", "tmp", QPixmap(":/svg/trash"), "Очистка временных файлов и logcat...");
-            emit sigLog("🧹 Очистка временных файлов /data/local/tmp...", 0);
+            emit sigLog("Очистка временных файлов /data/local/tmp...", 0);
             fileIO.commandQueueWait(QStringList() << "rm" << "-rf" << "/data/local/tmp/*");
 
-            emit sigLog("🧹 Сброс буферов logcat...", 0);
+            emit sigLog("Сброс буферов logcat...", 0);
             fileIO.commandQueueWait(QStringList() << "logcat" << "-c");
 
-            emit sigLog("🔄 Обновление медиабиблиотеки (Media Scanner Broadcast)...", 0);
+            emit sigLog("Обновление медиабиблиотеки (Media Scanner Broadcast)...", 0);
             fileIO.commandQueueWait(
                 QStringList() << "am" << "broadcast" << "-a" << "android.intent.action.MEDIA_MOUNTED" << "-d"
                               << "file:///sdcard");
 
-            emit sigLog("💾 Сброс системных дисковых буферов (sync)...", 0);
+            emit sigLog("Сброс системных дисковых буферов (sync)...", 0);
             fileIO.commandQueueWait(QStringList() << "sync");
         }
 
-        // 6. Final state and stats
+        // Final state and stats
         emit sigProgress(95, "Финализация", "", QPixmap(), "Сбор итоговой статистики...");
         auto sysInfoAfter = fileIO.getInfo();
         if (sysInfoAfter && sysInfoBefore)
@@ -466,7 +461,7 @@ public slots:
                               .arg(elapsedSec);
 
         emit sigLog(
-            QString("🎉 <b style='color:#34D399;'>Очистка успешно завершена за %1 сек!</b>").arg(elapsedSec), 1);
+            QString("<b style='color:#34D399;'>Очистка успешно завершена за %1 сек!</b>").arg(elapsedSec), 1);
         emit sigFinished(true, summary);
     }
 
@@ -488,9 +483,7 @@ private:
     bool m_stopped = false;
 };
 
-// ============================================================================
-// StorageCacheCleanWidget Implementation
-// ============================================================================
+// StorageCacheCleanWidget
 
 StorageCacheCleanWidget::StorageCacheCleanWidget(QWidget *parent)
     : QWidget(parent)
@@ -554,7 +547,7 @@ void StorageCacheCleanWidget::setupUi()
     mainLayout->setContentsMargins(20, 16, 20, 16);
     mainLayout->setSpacing(14);
 
-    // ── 1. Top Header Card ──────────────────────────────────────────────────
+    // Top header card
     QFrame *headerFrame = new QFrame(this);
     headerFrame->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
     QHBoxLayout *headerLayout = new QHBoxLayout(headerFrame);
@@ -591,11 +584,11 @@ void StorageCacheCleanWidget::setupUi()
 
     mainLayout->addWidget(headerFrame);
 
-    // ── 2. Central Split: Left Visualizer & Controls | Right Stats & Live Log ─
+    // Central split: visualizer & controls | stats & log
     QHBoxLayout *contentLayout = new QHBoxLayout();
     contentLayout->setSpacing(16);
 
-    // ──── Left Column: Circular Visualizer Card ─────────────────────────────
+    // Left column: circular visualizer card
     QFrame *leftFrame = new QFrame(this);
     leftFrame->setFixedWidth(340);
     leftFrame->setStyleSheet("background-color: #0F172A; border: none; border-radius: 16px;");
@@ -681,7 +674,7 @@ void StorageCacheCleanWidget::setupUi()
 
     contentLayout->addWidget(leftFrame);
 
-    // ──── Right Column: Statistics & Live Execution Log ─────────────────────
+    // Right column: stats and log
     QVBoxLayout *rightLayout = new QVBoxLayout();
     rightLayout->setSpacing(12);
 
@@ -850,7 +843,7 @@ void StorageCacheCleanWidget::stopClean()
     m_visualizer->setRunning(false);
     m_iconsStrip->stopRunning();
 
-    onWorkerLog("⏹️ Очистка остановлена пользователем.", 2);
+    onWorkerLog("Очистка остановлена пользователем.", 2);
 }
 
 void StorageCacheCleanWidget::resetSession()
@@ -910,9 +903,7 @@ void StorageCacheCleanWidget::onWorkerStatsUpdated(
     m_valTotalFreed->setText(formatBytes(m_totalFreedBytes));
 }
 
-// ============================================================================
-// StorageCleanResultDialog Implementation
-// ============================================================================
+// StorageCleanResultDialog
 
 class StorageCleanResultDialog : public QDialog
 {
@@ -1094,9 +1085,7 @@ void StorageCacheCleanWidget::onWorkerFinished(bool success, const QString &summ
     }
 }
 
-// ============================================================================
-// StorageCacheCleanService Implementation
-// ============================================================================
+// StorageCacheCleanService
 
 StorageCacheCleanService::StorageCacheCleanService(QObject *parent)
     : Service(DeviceConnectType::ADB, parent)

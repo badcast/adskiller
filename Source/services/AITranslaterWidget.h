@@ -34,23 +34,19 @@ private:
     void setupQueuePanel();
     void applyTheme();
 
-    // ── Network helpers ──
     void sendTextTranslate();
     void sendDocumentTranslate(bool async);
     void pollAsyncTask();
     void requestLanguages();
 
-    // ── UI state ──
     void setUiBusy(bool busy);
     void showStatus(const QString &msg, bool error = false);
     void clearTextResults();
 
-    // ── Helpers ──
     QString selectedSourceLang() const;
     QString selectedTargetLang() const;
     void fillLanguageCombo(QComboBox *cb, const QString &selectCode = QString());
 
-    // ── Private data ──
     Network *m_net = nullptr;
     QString m_asyncTaskId;
     QTimer *m_pollTimer = nullptr;

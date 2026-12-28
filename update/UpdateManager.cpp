@@ -625,7 +625,7 @@ bool UpdateManager::moveFilesTo(const QString &sourcePath, const QString &destin
         }
     }
 
-    // 1. Ensure all destination subdirectories exist safely inside destinationDir
+    // Ensure destination subdirectories exist inside destinationDir
     QStringList dirEntries = getFilesEx(sourcePath, GetDirs);
     for (const QString &dirEntry : std::as_const(dirEntries))
     {
@@ -637,7 +637,7 @@ bool UpdateManager::moveFilesTo(const QString &sourcePath, const QString &destin
         destinationDir.mkpath(safeSubDir);
     }
 
-    // 2. Process each file: remove old or rename to .old if in use, then replace with new file
+    // Remove or rename in-use files to .old, then replace
     QStringList fileEntries = getFilesEx(sourcePath, GetFiles);
     bool allSuccess = true;
 
@@ -705,7 +705,7 @@ bool UpdateManager::moveFilesTo(const QString &sourcePath, const QString &destin
             }
         }
 
-        // 3. Move newly downloaded file to destination path
+        // Move new file into place
         bool replaced = false;
         int moveRetries = 10;
         while (moveRetries-- > 0)

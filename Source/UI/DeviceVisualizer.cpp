@@ -135,14 +135,14 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
         accentColor = ThemeManager::autoColor(QColor(186, 230, 253));
     }
 
-    // 1. Ambient Background Glow
+    // Ambient background glow
     QRadialGradient ambientGlow(cx, cy, qMax(w, h) * 0.55);
     ambientGlow.setColorAt(0.0, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), 30));
     ambientGlow.setColorAt(0.65, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), 5));
     ambientGlow.setColorAt(1.0, ThemeManager::autoColor(QColor(11, 15, 25, 0)));
     p.fillRect(rect(), ambientGlow);
 
-    // 2. Tech Orbit Ring & Crosshairs
+    // Orbit ring & ticks
     const float orbitR = qMin(w, h) * 0.46f;
     p.setPen(QPen(QColor(primaryColor.red(), primaryColor.green(), primaryColor.blue(), 30), 1.0f));
     p.setBrush(Qt::NoBrush);
@@ -160,7 +160,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     }
     p.restore();
 
-    // 3. Animated Concentric Radar Waves (Expanding)
+    // Concentric radar waves
     const float maxRadarR = qMin(w, h) * 0.44f;
     const int ringCount = 3;
     for (int i = 0; i < ringCount; ++i)
@@ -180,7 +180,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
         }
     }
 
-    // 4. Rotating Scan Beam (when searching)
+    // Scan beam while searching
     if (m_status == UNKNOWN)
     {
         p.save();
@@ -197,14 +197,14 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
         p.restore();
     }
 
-    // 5. Phone Dimensions & Floating Motion
+    // Phone geometry & floating offset
     const float phoneW = 184.0f;
     const float phoneH = 326.0f;
     float floatY = (m_status == DEVICE) ? 0.0f : (std::sin(m_time * 2.2f) * 5.0f);
     const float px = cx - phoneW * 0.5f;
     const float py = cy - phoneH * 0.5f + floatY;
 
-    // 6. USB Cable & Data Stream
+    // USB cable & pulses
     const float cableStartX = cx;
     const float cableStartY = h;
     const float cableEndY = py + phoneH;
@@ -241,7 +241,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     p.setBrush(plugGrad);
     p.drawRoundedRect(usbPlugRect, 3.0f, 3.0f);
 
-    // 7. Outer Phone Chassis (Metallic bevel & breathing neon glow)
+    // Phone chassis
     QRectF phoneRect(px, py, phoneW, phoneH);
     float glowBreathing = 0.7f + 0.3f * std::sin(m_time * 3.0f);
     QPen neonPen(
@@ -257,7 +257,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     p.setBrush(chassisGrad);
     p.drawRoundedRect(phoneRect, 26.0f, 26.0f);
 
-    // 8. Phone Screen (AMOLED Glass)
+    // Phone screen
     const float screenMargin = 7.0f;
     QRectF screenRect(px + screenMargin, py + screenMargin, phoneW - screenMargin * 2.0f, phoneH - screenMargin * 2.0f);
     p.setPen(QPen(ThemeManager::autoColor(QColor(51, 65, 85, 160)), 1.0f));
@@ -298,13 +298,13 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     p.drawRoundedRect(battRect, 1.5f, 1.5f);
     p.fillRect(QRectF(battRect.left() + 2.0f, battRect.top() + 2.0f, 7.0f, 4.0f), primaryColor);
 
-    // 9. Screen Contents by State
+    // Screen contents
     p.save();
     p.setClipRect(screenRect);
 
     if (m_status == DEVICE)
     {
-        // --- CONNECTED STATE ---
+        // Connected state
         float successPulse = qMin(1.0f, m_connectedTime * 2.0f);
         float checkCenterY = py + phoneH * 0.38f;
         float checkR = 34.0f * successPulse;
@@ -375,7 +375,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     }
     else if (m_status == UNAUTH)
     {
-        // --- UNAUTHORIZED / PERMISSION REQUIRED ---
+        // Unauthorized state
         float alertY = py + phoneH * 0.32f;
 
         // Warning Icon
@@ -460,7 +460,7 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     }
     else
     {
-        // --- SEARCHING / SCANNING STATE ---
+        // Searching state
         float iconCenterY = py + phoneH * 0.40f;
 
         // Radar scan circles inside screen
@@ -486,7 +486,6 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
                 zapPix.scaled(20, 20, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         }
 
-        // Text: ПОИСК УСТРОЙСТВА / ПОИСК IPHONE / IPAD
         QFont sTitle = p.font();
         sTitle.setPointSize(9);
         sTitle.setBold(true);

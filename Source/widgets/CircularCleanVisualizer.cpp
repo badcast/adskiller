@@ -154,7 +154,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
     const qreal cy = height() / 2.0;
     const qreal outerR = qMin(width(), height()) / 2.0 - 6.0;
 
-    // 1. Background radial glow
+    // Background glow
     QRadialGradient bgGlow(QPointF(cx, cy), outerR);
     if (m_isCompleted)
     {
@@ -176,13 +176,13 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
     }
     p.fillRect(rect(), bgGlow);
 
-    // 2. Circular Outer Track Line
+    // Outer track line
     QPen trackPen(ThemeManager::autoColor(QColor(30, 41, 59, 140)), 2.0);
     p.setPen(trackPen);
     p.setBrush(Qt::NoBrush);
     p.drawEllipse(QPointF(cx, cy), outerR, outerR);
 
-    // 3. Circular Running Ticker Text (Бегущая строка по кругу)
+    // Circular ticker text
     const qreal textR = outerR - 10.0;
     QFont tickerFont = ThemeManager::uiFont(8, QFont::Bold);
     tickerFont.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
@@ -221,7 +221,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
         }
     }
 
-    // 4. Progress Arc (Electric Cyan / Emerald Green)
+    // Progress arc
     const qreal arcR = outerR - 24.0;
     QRectF arcRect(cx - arcR, cy - arcR, arcR * 2.0, arcR * 2.0);
 
@@ -250,7 +250,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
         p.drawArc(arcRect, 90 * 16, spanAngle);
     }
 
-    // 5. Rotating accent dashed orbit (counter-direction)
+    // Dashed orbit
     if (m_isRunning)
     {
         const qreal dashR = outerR - 33.0;
@@ -263,7 +263,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
         p.restore();
     }
 
-    // 6. Central Circle (frosted dark disc)
+    // Center disc
     const qreal centerR = 64.0;
     QRectF centerRect(cx - centerR, cy - centerR, centerR * 2.0, centerR * 2.0);
 
@@ -281,7 +281,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
     p.setPen(centerBorder);
     p.drawEllipse(centerRect);
 
-    // 7. Center App Icon with scale / pulse
+    // App icon
     if (!m_appIcon.isNull())
     {
         p.save();
@@ -299,7 +299,7 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
         p.restore();
     }
 
-    // 8. Progress % badge inside center circle at bottom
+    // Progress percentage
     QRectF percentRect(cx - 40, cy + 26, 80, 20);
     QFont pctFont = ThemeManager::uiFont(11, QFont::Bold);
     p.setFont(pctFont);

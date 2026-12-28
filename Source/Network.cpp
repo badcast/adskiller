@@ -98,6 +98,7 @@ Network::Network(const Network &other)
     , _lastBytes(0)
     , _pending(0)
     , forclyExit(false)
+    , authedId(other.authedId)
 {
     manager->setTransferTimeout(NetworkTimeoutDefault);
 }

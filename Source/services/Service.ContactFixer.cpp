@@ -105,7 +105,7 @@ void ContactFixerWidget::updateDeviceUi()
 
 void ContactFixerWidget::requestDeviceConnect()
 {
-    // 1. First check if any authorized ADB device is already plugged in
+    // Check if any authorized ADB device is already plugged in
     QList<AdbDevice> devices = Adb::getDevices();
     for (const auto &dev : devices)
     {
@@ -124,7 +124,7 @@ void ContactFixerWidget::requestDeviceConnect()
         }
     }
 
-    // 2. Launch device connection sequence via MainWindow
+    // Request device connection via MainWindow
     m_autoLoadOnConnect = true;
     if (MainWindow::current)
     {
@@ -162,7 +162,7 @@ void ContactFixerWidget::setupUi()
     mainLayout->setContentsMargins(18, 16, 18, 16);
     mainLayout->setSpacing(12);
 
-    // ================= 1. TOP HEADER & DEVICE BAR =================
+    // Top header and device bar
     QFrame *headerFrame = new QFrame(contentWidget);
     headerFrame->setObjectName("cf_header");
     headerFrame->setStyleSheet(
@@ -230,7 +230,7 @@ void ContactFixerWidget::setupUi()
     headerVBox->addLayout(sourceRow);
     mainLayout->addWidget(headerFrame);
 
-    // ================= 2. ACTIONS & TOOLBAR CARD =================
+    // Actions and toolbar
     QFrame *actionFrame = new QFrame(contentWidget);
     actionFrame->setObjectName("cf_actions");
     actionFrame->setStyleSheet(
@@ -375,7 +375,7 @@ void ContactFixerWidget::setupUi()
     actionVBox->addLayout(actRow2);
     mainLayout->addWidget(actionFrame);
 
-    // ================= 3. MAIN SPLITTER (Center Table + Right Inspector) =================
+    // Main splitter: table and inspector
     QSplitter *splitter = new QSplitter(Qt::Horizontal, contentWidget);
     splitter->setChildrenCollapsible(false);
     splitter->setMinimumHeight(420);
@@ -611,7 +611,7 @@ void ContactFixerWidget::setupUi()
     splitter->setStretchFactor(1, 2);
     mainLayout->addWidget(splitter, 1);
 
-    // ================= 4. BOTTOM STATUS BAR =================
+    // Bottom status bar
     QHBoxLayout *statusBar = new QHBoxLayout();
     statusBar->setContentsMargins(4, 2, 4, 2);
 
@@ -815,7 +815,7 @@ static std::vector<vCard> parseContactsFromAdbContent(const QString &rawOutput)
 
 void ContactFixerWidget::loadFromDevice()
 {
-    // 1. If device is not connected, try to find an authorized device or request ADB connection
+    // Find an authorized device or request ADB connection
     if (m_device.devId.isEmpty() || !m_fileIO.isConnect())
     {
         QList<AdbDevice> devices = Adb::getDevices();
@@ -1449,7 +1449,7 @@ void ContactFixerWidget::resetSession()
     updateStats();
 }
 
-// ==================== ContactFixerService ====================
+// ContactFixerService
 
 struct CFSInternalData
 {

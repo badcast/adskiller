@@ -53,10 +53,6 @@ private:
     qreal m_scrollOffset = 0.0;
 };
 
-// ============================================================================
-// StorageCacheCleanWidget
-// Dedicated Metro UI Page Widget for Fast Cache & Thumbnails Cleaning
-// ============================================================================
 class StorageCacheCleanWidget : public QWidget
 {
     Q_OBJECT

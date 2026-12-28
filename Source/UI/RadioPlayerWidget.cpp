@@ -342,7 +342,7 @@ void RadioPlayerWidget::initUi()
     layout->setAlignment(Qt::AlignVCenter);
     setFixedHeight(32);
 
-    // 1. Logo / Radio badge
+    // Logo / radio badge
     m_lblLogo = new QLabel(
         QString::fromUtf8(
             "<img src=\":/svg/radio\" width=\"13\" height=\"13\" style=\"vertical-align: middle;\"/> <b>FM LIVE</b>"),
@@ -356,7 +356,7 @@ void RadioPlayerWidget::initUi()
     m_lblLogo->setAlignment(Qt::AlignCenter);
     layout->addWidget(m_lblLogo);
 
-    // 2. Station Selector Combo
+    // Station selector
     m_comboStations = new QComboBox(this);
     m_comboStations->setFixedHeight(24);
     m_comboStations->setCursor(Qt::PointingHandCursor);
@@ -373,7 +373,7 @@ void RadioPlayerWidget::initUi()
         &RadioPlayerWidget::onStationComboChanged);
     layout->addWidget(m_comboStations);
 
-    // 3. Add Custom Station Button
+    // Add custom station button
     m_btnAddStation = new QPushButton(this);
     m_btnAddStation->setObjectName("btnAddStation");
     m_btnAddStation->setIcon(ThemeManager::icon(":/svg/plus"));
@@ -384,7 +384,7 @@ void RadioPlayerWidget::initUi()
     connect(m_btnAddStation, &QPushButton::clicked, this, &RadioPlayerWidget::showAddStationDialog);
     layout->addWidget(m_btnAddStation);
 
-    // 4. Playback Controls (Prev, Play/Pause, Next)
+    // Playback controls (Prev, Play/Pause, Next)
     m_btnPrev = new QPushButton(this);
     m_btnPrev->setObjectName("btnPrev");
     m_btnPrev->setIcon(ThemeManager::icon(":/svg/skip-back"));
@@ -415,7 +415,7 @@ void RadioPlayerWidget::initUi()
     connect(m_btnNext, &QPushButton::clicked, this, &RadioPlayerWidget::nextStation);
     layout->addWidget(m_btnNext);
 
-    // 5. Status indicator badge
+    // Status badge
     m_lblStatus = new QLabel(QString::fromUtf8("СТОП"), this);
     m_lblStatus->setObjectName("lblRadioStatus");
     m_lblStatus->setStyleSheet(
@@ -426,7 +426,7 @@ void RadioPlayerWidget::initUi()
     m_lblStatus->setAlignment(Qt::AlignCenter);
     layout->addWidget(m_lblStatus);
 
-    // 6. Track / Stream info label (expands)
+    // Track / stream info label
     m_lblTrackInfo = new QLabel(QString::fromUtf8("Выберите станцию и нажмите «Включить радио»"), this);
     m_lblTrackInfo->setStyleSheet("color: #E2E8F0; font-size: 11px; font-weight: 500; padding-left: 4px;");
     m_lblTrackInfo->setFixedHeight(24);
@@ -435,7 +435,7 @@ void RadioPlayerWidget::initUi()
     m_lblTrackInfo->setTextInteractionFlags(Qt::NoTextInteraction);
     layout->addWidget(m_lblTrackInfo, 1);
 
-    // 7. Volume controls
+    // Volume controls
     m_btnMute = new QPushButton(this);
     m_btnMute->setObjectName("btnMute");
     m_btnMute->setIcon(ThemeManager::icon(":/svg/volume"));
@@ -461,7 +461,7 @@ void RadioPlayerWidget::initUi()
     m_lblVolumePercent->setStyleSheet("color: #38BDF8; font-size: 10px; font-weight: bold; padding-left: 2px;");
     layout->addWidget(m_lblVolumePercent);
 
-    // 8. Close / Hide button
+    // Close / hide button
     m_btnClose = new QPushButton(this);
     m_btnClose->setObjectName("btnClose");
     m_btnClose->setIcon(ThemeManager::icon(":/svg/close"));
