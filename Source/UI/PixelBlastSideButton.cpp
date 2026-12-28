@@ -45,11 +45,11 @@ void PixelBlastSideButton::setupUi()
     m_textLabel->setTextFormat(Qt::RichText);
     m_textLabel->setText(
         QString::fromUtf8(
-            "<div style='line-height: 110%;'>"
-            "<span style='color: #FFF7D6; font-family: \"Segoe UI Variable\", \"Segoe UI\", sans-serif; font-weight: "
-            "900; font-size: 16px;'>PIXEL BLAST</span><br/>"
-            "<span style='color: #D6C7A1; font-family: \"Segoe UI Variable\", \"Segoe UI\", sans-serif; font-weight: "
-            "600; font-size: 11px;'>Аркадная игра</span>"
+            "<div style='line-height: 115%;'>"
+            "<span style='color: #FFF7D6; font-family: \"Inter\", \"Segoe UI\", sans-serif; font-weight: "
+            "700; font-size: 15px;'>PIXEL BLAST</span><br/>"
+            "<span style='color: #D6C7A1; font-family: \"Inter\", \"Segoe UI\", sans-serif; font-weight: "
+            "500; font-size: 11px;'>Аркадная игра</span>"
             "</div>"));
     m_textLabel->setStyleSheet("background: transparent; border: none;");
     m_textLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -57,8 +57,8 @@ void PixelBlastSideButton::setupUi()
 
     m_actionLabel = new QLabel(QString::fromUtf8("ИГРАТЬ"), this);
     m_actionLabel->setStyleSheet(
-        "color: #1C1912; font-size: 12px; font-weight: 900; background: #FACC15; "
-        "border: 1px solid #FDE68A; border-radius: 3px; padding: 9px 14px;");
+        "color: #1C1912; font-size: 11px; font-weight: 700; background: #F5C542; "
+        "border: 1px solid #FDE68A; border-radius: 6px; padding: 7px 14px;");
     m_actionLabel->setAlignment(Qt::AlignCenter);
     m_actionLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
 
@@ -74,26 +74,24 @@ void PixelBlastSideButton::paintEvent(QPaintEvent *event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
-    const QRectF panelRect = QRectF(rect()).adjusted(2, 2, -2, -2);
+    const QRectF panelRect = QRectF(rect()).adjusted(1, 1, -1, -1);
     QPainterPath panelPath;
-    panelPath.addRoundedRect(panelRect, 8, 8);
+    panelPath.addRoundedRect(panelRect, 10, 10);
 
     QLinearGradient background(panelRect.topLeft(), panelRect.bottomRight());
     background.setColorAt(0.0, ThemeManager::autoColor(QColor("#211B0D")));
     background.setColorAt(0.55, ThemeManager::autoColor(QColor("#17150F")));
-    background.setColorAt(1.0, ThemeManager::autoColor(QColor("#30230A")));
+    background.setColorAt(1.0, ThemeManager::autoColor(QColor("#2B210B")));
     painter.fillPath(panelPath, background);
 
     QConicalGradient border(panelRect.center(), m_borderAngle);
-    border.setColorAt(0.0, ThemeManager::autoColor(QColor("#FFF1A8")));
-    border.setColorAt(0.12, ThemeManager::autoColor(QColor("#A16207")));
-    border.setColorAt(0.28, ThemeManager::autoColor(QColor("#FDE68A")));
-    border.setColorAt(0.48, ThemeManager::autoColor(QColor("#713F12")));
-    border.setColorAt(0.68, ThemeManager::autoColor(QColor("#FACC15")));
-    border.setColorAt(0.86, ThemeManager::autoColor(QColor("#A16207")));
-    border.setColorAt(1.0, ThemeManager::autoColor(QColor("#FFF1A8")));
+    border.setColorAt(0.0, ThemeManager::autoColor(QColor("#FDE68A")));
+    border.setColorAt(0.25, ThemeManager::autoColor(QColor("#A16207")));
+    border.setColorAt(0.5, ThemeManager::autoColor(QColor("#F5C542")));
+    border.setColorAt(0.75, ThemeManager::autoColor(QColor("#713F12")));
+    border.setColorAt(1.0, ThemeManager::autoColor(QColor("#FDE68A")));
 
-    QPen borderPen(border, m_isPressed ? 4 : 3);
+    QPen borderPen(border, m_isPressed ? 2.0 : 1.5);
     painter.setPen(borderPen);
     painter.setBrush(Qt::NoBrush);
     painter.drawPath(panelPath);

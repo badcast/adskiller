@@ -6,6 +6,7 @@
 #include <mutex>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -32,6 +33,7 @@ struct AdbGlobal
 {
     std::deque<std::pair<int, QStringList>> requests;
     std::unordered_map<int, AdbCmdResult> responces;
+    std::unordered_set<int> cancelled;
     std::thread *thread = nullptr;
     std::mutex mutex;
     std::pair<std::uint32_t, std::uint32_t> dataRxTx {0, 0};
@@ -45,16 +47,14 @@ struct AdbGlobal
 static std::mutex s_globalsMutex;
 static QHash<QString, std::shared_ptr<AdbGlobal>> globals;
 
-extern std::pair<bool, QString> adb_send_cmd(int &exitCode, const QStringList &arguments);
-
-void IOInterpret_tty(AdbGlobal *global)
+void IOInterpret_tty(std::shared_ptr<AdbGlobal> global)
 {
     if (global == nullptr)
         return;
 
     struct RunGuard
     {
-        AdbGlobal *g;
+        std::shared_ptr<AdbGlobal> g;
         ~RunGuard()
         {
             g->data.store(0);
@@ -89,7 +89,15 @@ void IOInterpret_tty(AdbGlobal *global)
                     reqId = global->requests.front().first;
                     args = std::move(global->requests.front().second);
                     global->requests.pop_front();
-                    global->inflight = reqId;
+                    if (global->cancelled.erase(reqId) > 0)
+                    {
+                        reqId = -1;
+                        args.clear();
+                    }
+                    else
+                    {
+                        global->inflight = reqId;
+                    }
                 }
             }
 
@@ -106,14 +114,15 @@ void IOInterpret_tty(AdbGlobal *global)
                 global->dataRxTx.second += static_cast<std::uint32_t>(session.size());
 
                 process.write(session);
-                process.waitForBytesWritten(1000);
+                bool writeOk = process.waitForBytesWritten(1000);
 
                 QString output;
                 int exitCode = -1;
                 bool cmdFinished = false;
                 auto startTime = std::chrono::steady_clock::now();
 
-                while (global->data.load() > 0 && process.state() == QProcess::ProcessState::Running && !cmdFinished)
+                while (writeOk && global->data.load() > 0 && process.state() == QProcess::ProcessState::Running
+                       && !cmdFinished)
                 {
                     if (process.waitForReadyRead(50))
                     {
@@ -164,6 +173,8 @@ void IOInterpret_tty(AdbGlobal *global)
                         // (otherwise its late marker would pollute the next command's output).
                         process.kill();
                         process.waitForFinished(1000);
+                        if (global->data.load() == 0)
+                            break;
                         process.start(
                             AdbExecutableFilename(),
                             QStringList() << "-s" << global->devId << "shell",
@@ -176,10 +187,13 @@ void IOInterpret_tty(AdbGlobal *global)
 
                 {
                     std::lock_guard<std::mutex> lock(global->mutex);
-                    AdbCmdResult res;
-                    res.exitCode = cmdFinished ? exitCode : -1;
-                    res.output = std::move(output);
-                    global->responces[reqId] = std::move(res);
+                    if (global->cancelled.erase(reqId) == 0)
+                    {
+                        AdbCmdResult res;
+                        res.exitCode = cmdFinished ? exitCode : -1;
+                        res.output = std::move(output);
+                        global->responces[reqId] = std::move(res);
+                    }
                     global->inflight = -1;
                 }
             }
@@ -189,6 +203,11 @@ void IOInterpret_tty(AdbGlobal *global)
             }
         }
 
+        if (process.state() == QProcess::ProcessState::Running)
+        {
+            process.kill();
+            process.waitForFinished(1000);
+        }
         process.close();
     }
     catch (const std::exception &e)
@@ -225,7 +244,7 @@ std::shared_ptr<AdbGlobal> refGlobal(const QString &devId)
             glob->ref++;
             if (!glob->running.load())
             {
-                // Worker thread died (adb shell exited): restart it
+                // Worker thread exited: join it before spawning a replacement
                 if (glob->thread)
                 {
                     if (glob->thread->joinable())
@@ -238,12 +257,16 @@ std::shared_ptr<AdbGlobal> refGlobal(const QString &devId)
                 isNew = true;
             }
         }
+
+        if (isNew)
+        {
+            glob->running.store(true);
+            glob->thread = new std::thread(IOInterpret_tty, glob);
+        }
     }
 
     if (isNew)
     {
-        glob->running.store(true);
-        glob->thread = new std::thread(IOInterpret_tty, glob.get());
         int counter = 30;
         while (glob->data.load() == 0 && counter-- > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -261,29 +284,30 @@ void unrefGlobal(std::shared_ptr<AdbGlobal> global)
     if (global == nullptr)
         return;
 
-    QString devId;
+    std::thread *threadToJoin = nullptr;
     {
         std::lock_guard<std::mutex> lock(s_globalsMutex);
         if (--global->ref > 0)
             return;
 
-        devId = global->devId;
-        globals.remove(devId);
+        globals.remove(global->devId);
+        threadToJoin = global->thread;
+        global->thread = nullptr;
     }
 
     global->data.store(0);
 
-    if (global->thread)
+    if (threadToJoin)
     {
-        if (global->thread->joinable())
-            global->thread->join();
-        delete global->thread;
-        global->thread = nullptr;
+        if (threadToJoin->joinable())
+            threadToJoin->join();
+        delete threadToJoin;
     }
 
     std::lock_guard<std::mutex> lock(global->mutex);
     global->requests.clear();
     global->responces.clear();
+    global->cancelled.clear();
 }
 
 AdbShell::AdbShell(const QString &deviceId)
@@ -382,11 +406,14 @@ std::pair<bool, QString> AdbShell::commandResult(int requestId, bool waitResult)
     if (!ref || !hasReqID(requestId))
         return {false, {}};
 
-    const int maxWaitMs = ExecWaitTime + 2000;
-    int elapsedMs = 0;
+    const int maxInflightWaitMs = ExecWaitTime + 2000;
+    const int maxTotalQueueWaitMs = 60000;
+    int inflightElapsedMs = 0;
+    int totalElapsedMs = 0;
 
     do
     {
+        bool isInflight = false;
         {
             std::lock_guard<std::mutex> lock(ref->mutex);
             auto iter = ref->responces.find(requestId);
@@ -398,16 +425,36 @@ std::pair<bool, QString> AdbShell::commandResult(int requestId, bool waitResult)
                 ref->responces.erase(iter);
                 break;
             }
+            isInflight = (ref->inflight == requestId);
         }
 
         if (!waitResult)
             break;
 
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        elapsedMs += 10;
-        if (elapsedMs >= maxWaitMs)
+        totalElapsedMs += 10;
+        if (isInflight)
+            inflightElapsedMs += 10;
+        if (inflightElapsedMs >= maxInflightWaitMs || totalElapsedMs >= maxTotalQueueWaitMs)
         {
             qWarning() << "AdbShell::commandResult timeout waiting for requestId:" << requestId;
+            std::lock_guard<std::mutex> lock(ref->mutex);
+            const bool erasedResponse = (ref->responces.erase(requestId) > 0);
+            bool removedFromQueue = false;
+            if (!erasedResponse)
+            {
+                for (auto it = ref->requests.begin(); it != ref->requests.end(); ++it)
+                {
+                    if (it->first == requestId)
+                    {
+                        ref->requests.erase(it);
+                        removedFromQueue = true;
+                        break;
+                    }
+                }
+                if (!removedFromQueue && ref->inflight == requestId)
+                    ref->cancelled.insert(requestId);
+            }
             break;
         }
 
@@ -997,7 +1044,7 @@ std::pair<bool, QString> AdbShell::installPackage(const QString &localApkPath, b
     if (reinstall)
         args << "-r";
     args << localApkPath;
-    auto reply = adb_send_cmd(exitCode, args);
+    auto reply = adb_send_cmd(exitCode, args, 120000);
     bool ok = reply.first && (exitCode == 0) && (reply.second.contains("Success") || !reply.second.contains("Failure"));
     return {ok, reply.second};
 }
@@ -1008,7 +1055,7 @@ bool AdbShell::pullFile(const QString &remotePath, const QString &localPath)
     if (dev.isEmpty() || remotePath.isEmpty() || localPath.isEmpty())
         return false;
     int exitCode = -1;
-    adb_send_cmd(exitCode, QStringList() << "-s" << dev << "pull" << remotePath << localPath);
+    adb_send_cmd(exitCode, QStringList() << "-s" << dev << "pull" << remotePath << localPath, 120000);
     return exitCode == 0;
 }
 
@@ -1018,6 +1065,6 @@ bool AdbShell::pushFile(const QString &localPath, const QString &remotePath)
     if (dev.isEmpty() || localPath.isEmpty() || remotePath.isEmpty() || !QFile::exists(localPath))
         return false;
     int exitCode = -1;
-    adb_send_cmd(exitCode, QStringList() << "-s" << dev << "push" << localPath << remotePath);
+    adb_send_cmd(exitCode, QStringList() << "-s" << dev << "push" << localPath << remotePath, 120000);
     return exitCode == 0;
 }

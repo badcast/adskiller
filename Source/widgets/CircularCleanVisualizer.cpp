@@ -152,160 +152,60 @@ void CircularCleanVisualizer::paintEvent(QPaintEvent *)
 
     const qreal cx = width() / 2.0;
     const qreal cy = height() / 2.0;
-    const qreal outerR = qMin(width(), height()) / 2.0 - 6.0;
+    const qreal outerR = qMin(width(), height()) / 2.0 - 16.0;
+    const bool isDark = ThemeManager::instance()->isDark();
 
-    // Background glow
-    QRadialGradient bgGlow(QPointF(cx, cy), outerR);
-    if (m_isCompleted)
+    const QColor trackColor = isDark ? QColor(255, 255, 255, 22) : QColor(15, 23, 42, 24);
+    const QColor discBg = isDark ? QColor(20, 23, 29) : QColor(255, 255, 255);
+    const QColor discBorder = isDark ? QColor(255, 255, 255, 24) : QColor(15, 23, 42, 22);
+    const QColor accent = m_isCompleted ? QColor(16, 185, 129) : QColor(59, 130, 246);
+    const QColor textColor = isDark ? QColor(243, 244, 246) : QColor(17, 24, 39);
+    const QColor mutedColor = isDark ? QColor(156, 163, 175) : QColor(107, 114, 128);
+
+    const qreal ringWidth = 8.0;
+    const QRectF arcRect(cx - outerR, cy - outerR, outerR * 2.0, outerR * 2.0);
+
+    // Track ring
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(trackColor, ringWidth, Qt::SolidLine, Qt::RoundCap));
+    p.drawEllipse(arcRect);
+
+    // Progress arc
+    if (m_progress > 0)
     {
-        bgGlow.setColorAt(0.0, ThemeManager::autoColor(QColor(6, 78, 59, 120)));
-        bgGlow.setColorAt(0.7, ThemeManager::autoColor(QColor(10, 14, 26, 80)));
-        bgGlow.setColorAt(1.0, ThemeManager::autoColor(QColor(10, 14, 26, 0)));
+        p.setPen(QPen(accent, ringWidth, Qt::SolidLine, Qt::RoundCap));
+        const int spanAngle = static_cast<int>(-m_progress * 3.6 * 16.0);
+        p.drawArc(arcRect, 90 * 16, spanAngle);
     }
     else if (m_isRunning)
     {
-        bgGlow.setColorAt(0.0, ThemeManager::autoColor(QColor(2, 132, 199, 130)));
-        bgGlow.setColorAt(0.65, ThemeManager::autoColor(QColor(10, 14, 26, 90)));
-        bgGlow.setColorAt(1.0, ThemeManager::autoColor(QColor(10, 14, 26, 0)));
-    }
-    else
-    {
-        bgGlow.setColorAt(0.0, ThemeManager::autoColor(QColor(30, 41, 59, 80)));
-        bgGlow.setColorAt(0.7, ThemeManager::autoColor(QColor(10, 14, 26, 50)));
-        bgGlow.setColorAt(1.0, ThemeManager::autoColor(QColor(10, 14, 26, 0)));
-    }
-    p.fillRect(rect(), bgGlow);
-
-    // Outer track line
-    QPen trackPen(ThemeManager::autoColor(QColor(30, 41, 59, 140)), 2.0);
-    p.setPen(trackPen);
-    p.setBrush(Qt::NoBrush);
-    p.drawEllipse(QPointF(cx, cy), outerR, outerR);
-
-    // Circular ticker text
-    const qreal textR = outerR - 10.0;
-    QFont tickerFont = ThemeManager::uiFont(8, QFont::Bold);
-    tickerFont.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
-    p.setFont(tickerFont);
-
-    int totalChars = m_tickerText.length();
-    if (totalChars > 0)
-    {
-        const qreal stepDeg = 360.0 / totalChars;
-        for (int i = 0; i < totalChars; ++i)
-        {
-            qreal charAngle = m_tickerAngle + (i * stepDeg);
-            qreal rad = qDegreesToRadians(charAngle);
-
-            p.save();
-            p.translate(cx + textR * std::cos(rad), cy + textR * std::sin(rad));
-            p.rotate(charAngle + 90.0);
-
-            QChar ch = m_tickerText.at(i);
-            if (ch == QChar(0x2726) || ch == QChar('*')) // symbol *
-            {
-                p.setPen(
-                    m_isCompleted ? ThemeManager::autoColor(QColor(52, 211, 153))
-                                  : ThemeManager::autoColor(QColor(56, 189, 248)));
-            }
-            else
-            {
-                p.setPen(
-                    m_isCompleted ? ThemeManager::autoColor(QColor(167, 243, 208, 200))
-                                  : (m_isRunning ? ThemeManager::autoColor(QColor(224, 242, 254, 220))
-                                                 : ThemeManager::autoColor(QColor(148, 163, 184, 150))));
-            }
-
-            p.drawText(QRectF(-8, -8, 16, 16), Qt::AlignCenter, QString(ch));
-            p.restore();
-        }
-    }
-
-    // Progress arc
-    const qreal arcR = outerR - 24.0;
-    QRectF arcRect(cx - arcR, cy - arcR, arcR * 2.0, arcR * 2.0);
-
-    // Subtle track background for arc
-    p.setPen(QPen(ThemeManager::autoColor(QColor(15, 23, 42, 180)), 5.0, Qt::SolidLine, Qt::RoundCap));
-    p.drawEllipse(arcRect);
-
-    if (m_progress > 0)
-    {
-        QConicalGradient arcGrad(QPointF(cx, cy), -90);
-        if (m_isCompleted)
-        {
-            arcGrad.setColorAt(0.0, ThemeManager::autoColor(QColor(52, 211, 153)));
-            arcGrad.setColorAt(1.0, ThemeManager::autoColor(QColor(16, 185, 129)));
-        }
-        else
-        {
-            arcGrad.setColorAt(0.0, ThemeManager::autoColor(QColor(56, 189, 248)));
-            arcGrad.setColorAt(0.5, ThemeManager::autoColor(QColor(0, 229, 255)));
-            arcGrad.setColorAt(1.0, ThemeManager::autoColor(QColor(52, 211, 153)));
-        }
-
-        QPen progPen(QBrush(arcGrad), 5.5, Qt::SolidLine, Qt::RoundCap);
-        p.setPen(progPen);
-        int spanAngle = static_cast<int>(-m_progress * 3.6 * 16.0);
-        p.drawArc(arcRect, 90 * 16, spanAngle);
-    }
-
-    // Dashed orbit
-    if (m_isRunning)
-    {
-        const qreal dashR = outerR - 33.0;
-        p.save();
-        p.translate(cx, cy);
-        p.rotate(m_particleAngle);
-        QPen dashPen(ThemeManager::autoColor(QColor(56, 189, 248, 80)), 1.5, Qt::DashLine);
-        p.setPen(dashPen);
-        p.drawEllipse(QPointF(0, 0), dashR, dashR);
-        p.restore();
+        p.setPen(QPen(accent, ringWidth, Qt::SolidLine, Qt::RoundCap));
+        p.drawArc(arcRect, static_cast<int>(-m_tickerAngle * 2.0 * 16.0), -72 * 16);
     }
 
     // Center disc
-    const qreal centerR = 64.0;
-    QRectF centerRect(cx - centerR, cy - centerR, centerR * 2.0, centerR * 2.0);
-
-    QRadialGradient centerGrad(QPointF(cx, cy), centerR);
-    centerGrad.setColorAt(0.0, ThemeManager::autoColor(QColor(15, 23, 42, 240)));
-    centerGrad.setColorAt(0.85, ThemeManager::autoColor(QColor(7, 10, 18, 250)));
-    centerGrad.setColorAt(1.0, ThemeManager::autoColor(QColor(3, 7, 18, 255)));
-
-    p.setBrush(centerGrad);
-    QPen centerBorder(
-        m_isCompleted ? ThemeManager::autoColor(QColor(52, 211, 153, 180))
-                      : (m_isRunning ? ThemeManager::autoColor(QColor(56, 189, 248, 160))
-                                     : ThemeManager::autoColor(QColor(30, 41, 59, 200))),
-        2.0);
-    p.setPen(centerBorder);
+    const qreal centerR = outerR - 22.0;
+    const QRectF centerRect(cx - centerR, cy - centerR, centerR * 2.0, centerR * 2.0);
+    p.setBrush(discBg);
+    p.setPen(QPen(m_isCompleted ? QColor(16, 185, 129, 140) : (m_isRunning ? QColor(59, 130, 246, 120) : discBorder), 1.0));
     p.drawEllipse(centerRect);
 
     // App icon
     if (!m_appIcon.isNull())
     {
         p.save();
-        p.translate(cx, cy - 8.0);
+        p.translate(cx, cy - 12.0);
         qreal s = m_iconScale;
         if (m_isRunning)
-        {
-            s *= (1.0 + 0.03 * std::sin(m_pulsePhase));
-        }
+            s *= (1.0 + 0.025 * std::sin(m_pulsePhase));
         p.scale(s, s);
-
-        int iconW = m_appIcon.width();
-        int iconH = m_appIcon.height();
-        p.drawPixmap(-iconW / 2, -iconH / 2, m_appIcon);
+        p.drawPixmap(-m_appIcon.width() / 2, -m_appIcon.height() / 2, m_appIcon);
         p.restore();
     }
 
-    // Progress percentage
-    QRectF percentRect(cx - 40, cy + 26, 80, 20);
-    QFont pctFont = ThemeManager::uiFont(11, QFont::Bold);
+    // Percentage
+    QFont pctFont = ThemeManager::uiFont(16, QFont::Bold);
     p.setFont(pctFont);
-    p.setPen(
-        m_isCompleted ? ThemeManager::autoColor(QColor(52, 211, 153))
-                      : (m_isRunning ? ThemeManager::autoColor(QColor(56, 189, 248))
-                                     : ThemeManager::autoColor(QColor(148, 163, 184))));
-    p.drawText(percentRect, Qt::AlignCenter, QString::number(m_progress) + "%");
+    p.setPen(m_isCompleted ? accent : (m_isRunning ? textColor : mutedColor));
+    p.drawText(QRectF(cx - 50, cy + 26, 100, 26), Qt::AlignCenter, QString::number(m_progress) + "%");
 }

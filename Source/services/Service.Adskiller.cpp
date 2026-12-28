@@ -1,3 +1,4 @@
+#include <atomic>
 #include <tuple>
 #include <memory>
 #include <functional>
@@ -56,15 +57,16 @@ QString outHeads;
 QString adbDeviceSerial;
 QThread *malwareThread;
 QMutex *mutex;
-MalwareStatus status;
-Network *network;
+std::atomic<MalwareStatus> status {MalwareStatus::Idle};
+Network *network = nullptr;
+UserDataInfo sAuthedSnapshot {};
 
-int mProgress;
-int mCmd;
-int mUserValue;
+std::atomic<int> mProgress {0};
+std::atomic<int> mCmd {0};
+std::atomic<int> mUserValue {-1};
 
 void adskiller_kill_proc();
-bool adskiller_clean_cmd();
+bool adskiller_clean_cmd(bool force = false);
 void adskiller_awake(AdsKillerService *servive);
 void adskiller_user_confirm(int userValue);
 
@@ -91,7 +93,7 @@ inline std::pair<QStringList, int> adskiller_read_log()
 {
     QMutexLocker locker(mutex);
     (void) locker;
-    return {QStringList(std::move(outLogs)), mProgress};
+    return {QStringList(std::move(outLogs)), mProgress.load()};
 }
 
 inline QString adskiller_read_head()
@@ -127,7 +129,7 @@ QString AdsKillerService::uuid() const
 
 QString AdsKillerService::getInternalData()
 {
-    QStringList data {"Device = " + mAdbDevice.devId, "Progress = " + QString::number(mProgress) + "%"};
+    QStringList data {"Device = " + mAdbDevice.devId, "Progress = " + QString::number(mProgress.load()) + "%"};
     if (processLogStatus)
     {
         auto *model = qobject_cast<QStringListModel *>(processLogStatus->model());
@@ -154,6 +156,8 @@ AdsKillerService::AdsKillerService(QObject *parent)
 
 AdsKillerService::~AdsKillerService()
 {
+    adskiller_kill_proc();
+    adskiller_clean_cmd(true);
     if (_priv)
     {
         delete _priv;
@@ -237,7 +241,15 @@ bool AdsKillerService::start()
 {
     if (!canStart())
         return false;
+    if (malwareThread != nullptr)
+    {
+        if (mutex)
+            adskiller_write_log("Процесс уже запущен.");
+        return false;
+    }
     pushButtonReRun->setEnabled(false);
+
+    sAuthedSnapshot = MainWindow::current->network.authedId;
 
     QStringListModel *model = static_cast<QStringListModel *>(processLogStatus->model());
     QStringList place = model->stringList();
@@ -304,12 +316,6 @@ bool AdsKillerService::start()
             }
         });
     });
-
-    if (malwareThread != nullptr)
-    {
-        adskiller_write_log("Процесс уже запущен.");
-        return false;
-    }
 
     mutex = new QMutex();
     malwareThread = new QThread();
@@ -419,18 +425,23 @@ inline T1 compare_list(const T0 &t0, const T1 &t1, Pred &&pred)
     return result;
 }
 
-bool adskiller_clean_cmd()
+bool adskiller_clean_cmd(bool force)
 {
-    if (status == MalwareStatus::Running)
+    if (!force && status == MalwareStatus::Running)
         return false;
+    if (malwareThread)
+    {
+        if (force)
+            mCmd = CommandExecForceKill;
+        malwareThread->quit();
+        malwareThread->wait();
+        delete malwareThread;
+        malwareThread = nullptr;
+    }
     delete network;
     network = nullptr;
     delete mutex;
     mutex = nullptr;
-    malwareThread->quit();
-    malwareThread->wait();
-    delete malwareThread;
-    malwareThread = nullptr;
     return true;
 }
 
@@ -441,6 +452,28 @@ void adskiller_kill_proc()
     mCmd = CommandExecForceKill;
 }
 
+static void wait_for_network_reply(QEventLoop &loop, Network *net, int timeoutMs = NetworkTimeoutDefault + 5000)
+{
+    if (!net || !net->isAuthed() || mCmd == CommandExecForceKill)
+        return;
+    QTimer timeoutTimer;
+    timeoutTimer.setSingleShot(true);
+    QObject::connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
+
+    QTimer cancelTimer;
+    cancelTimer.setInterval(100);
+    QObject::connect(&cancelTimer, &QTimer::timeout, &loop, [&loop]() {
+        if (mCmd == CommandExecForceKill)
+            loop.quit();
+    });
+
+    timeoutTimer.start(timeoutMs);
+    cancelTimer.start();
+    loop.exec();
+    cancelTimer.stop();
+    timeoutTimer.stop();
+}
+
 std::shared_ptr<AdsInfo> fetch_ads_data(AdsKillerService *service, const QString &mdKey)
 {
     QJsonObject request;
@@ -449,7 +482,7 @@ std::shared_ptr<AdsInfo> fetch_ads_data(AdsKillerService *service, const QString
     QEventLoop loop;
     QObject::connect(network, &Network::sPullServiceUUID, &loop, &QEventLoop::quit);
     network->pullServiceUUID(service->uuid(), request, ServiceOperation::Get);
-    loop.exec();
+    wait_for_network_reply(loop, network);
     return std::move(service->_priv->adsdata);
 }
 
@@ -461,7 +494,7 @@ std::shared_ptr<LabStatusInfo> fetch_lab_state(AdsKillerService *service, const 
     QEventLoop loop;
     QObject::connect(network, &Network::sPullServiceUUID, &loop, &QEventLoop::quit);
     network->pullServiceUUID(service->uuid(), request, ServiceOperation::Get);
-    loop.exec();
+    wait_for_network_reply(loop, network);
     return std::move(service->_priv->labInfo);
 }
 
@@ -480,7 +513,7 @@ std::shared_ptr<LabStatusInfo> fetch_device_packages(
         array.append(str);
     request["packages"] = array;
     network->pullServiceUUID(service->uuid(), request, ServiceOperation::Open);
-    loop.exec();
+    wait_for_network_reply(loop, network);
     return std::move(service->_priv->labInfo);
 }
 
@@ -496,7 +529,7 @@ void adskiller_awake(AdsKillerService *service)
     std::shared_ptr<AdbSysInfo> sysInfo;
 
     network = new Network(MainWindow::current->network);
-    network->authedId = MainWindow::current->network.authedId;
+    network->authedId = sAuthedSnapshot;
 
     QObject::connect(
         network, &Network::sPullServiceUUID, service, &AdsKillerService::onPullServiceUUID, Qt::DirectConnection);
@@ -617,10 +650,12 @@ void adskiller_awake(AdsKillerService *service)
                 if (!network->authedId.hasVipAccount())
                 {
                     mUserValue = 1000;
-                    while (mUserValue == 1000)
+                    while (mUserValue == 1000 && mCmd != CommandExecForceKill)
                     {
                         WAIT(100);
                     }
+                    if (mCmd == CommandExecForceKill)
+                        break;
 
                     if (mUserValue != QMessageBox::StandardButton::Yes)
                     {
@@ -707,6 +742,14 @@ void adskiller_awake(AdsKillerService *service)
                 {
                     adskiller_write_log_head("Возникла ошибка.");
                     adskiller_write_log(generate_error_report(lastResult));
+                    WAITMODE;
+                    mCmd = CommandExecFailed;
+                    break;
+                }
+
+                if (!labs)
+                {
+                    adskiller_write_log_head("Ошибка во время получения состояния.");
                     WAITMODE;
                     mCmd = CommandExecFailed;
                     break;

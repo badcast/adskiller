@@ -111,35 +111,36 @@ void DeviceVisualizer::paintEvent(QPaintEvent *event)
     const float cx = w * 0.5f;
     const float cy = h * 0.44f;
 
-    // Palette per status
+    // Palette per status (tuned for both dark and light themes)
+    const bool dark = ThemeManager::instance()->isDark();
     QColor primaryColor;
     QColor glowColor;
     QColor accentColor;
 
     if (m_status == DEVICE)
     {
-        primaryColor = ThemeManager::autoColor(QColor(16, 185, 129)); // Emerald #10B981
-        glowColor = ThemeManager::autoColor(QColor(52, 211, 153, 90));
-        accentColor = ThemeManager::autoColor(QColor(110, 231, 183));
+        primaryColor = dark ? QColor(0x30, 0xd1, 0x58) : QColor(0x24, 0x8a, 0x3d);
+        glowColor = QColor(primaryColor.red(), primaryColor.green(), primaryColor.blue(), dark ? 55 : 35);
+        accentColor = dark ? QColor(0x86, 0xef, 0xac) : QColor(0x34, 0xc7, 0x59);
     }
     else if (m_status == UNAUTH)
     {
-        primaryColor = ThemeManager::autoColor(QColor(245, 158, 11)); // Amber #F59E0B
-        glowColor = ThemeManager::autoColor(QColor(251, 191, 36, 100));
-        accentColor = ThemeManager::autoColor(QColor(253, 230, 138));
+        primaryColor = dark ? QColor(0xff, 0xb3, 0x40) : QColor(0xc9, 0x6b, 0x00);
+        glowColor = QColor(primaryColor.red(), primaryColor.green(), primaryColor.blue(), dark ? 55 : 35);
+        accentColor = dark ? QColor(0xfd, 0xe6, 0x8a) : QColor(0xff, 0x9f, 0x0a);
     }
     else
     {
-        primaryColor = ThemeManager::autoColor(QColor(56, 189, 248)); // Sky Cyan #38BDF8
-        glowColor = ThemeManager::autoColor(QColor(14, 165, 233, 70));
-        accentColor = ThemeManager::autoColor(QColor(186, 230, 253));
+        primaryColor = dark ? QColor(0x0a, 0x84, 0xff) : QColor(0x00, 0x71, 0xe3);
+        glowColor = QColor(primaryColor.red(), primaryColor.green(), primaryColor.blue(), dark ? 48 : 30);
+        accentColor = dark ? QColor(0x64, 0xd2, 0xff) : QColor(0x3b, 0x9e, 0xff);
     }
 
-    // Ambient background glow
-    QRadialGradient ambientGlow(cx, cy, qMax(w, h) * 0.55);
-    ambientGlow.setColorAt(0.0, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), 30));
-    ambientGlow.setColorAt(0.65, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), 5));
-    ambientGlow.setColorAt(1.0, ThemeManager::autoColor(QColor(11, 15, 25, 0)));
+    // Subtle ambient background glow
+    QRadialGradient ambientGlow(cx, cy, qMax(w, h) * 0.50);
+    ambientGlow.setColorAt(0.0, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), dark ? 22 : 16));
+    ambientGlow.setColorAt(0.65, QColor(glowColor.red(), glowColor.green(), glowColor.blue(), 4));
+    ambientGlow.setColorAt(1.0, QColor(0, 0, 0, 0));
     p.fillRect(rect(), ambientGlow);
 
     // Orbit ring & ticks

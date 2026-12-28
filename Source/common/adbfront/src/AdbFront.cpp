@@ -25,30 +25,36 @@ QString AdbExecutableFilename()
     return adbFile;
 }
 
-std::pair<bool, QString> adb_send_cmd(int &exitCode, const QStringList &arguments)
+std::pair<bool, QString> adb_send_cmd(int &exitCode, const QStringList &arguments, int timeoutMs)
 {
+    exitCode = -1;
+    const int effectiveTimeout = (timeoutMs > 0) ? timeoutMs : ExecWaitTime;
     QProcess process;
     QString retval;
     process.start(AdbExecutableFilename(), arguments);
-    if (!process.waitForFinished(ExecWaitTime))
+    if (!process.waitForFinished(effectiveTimeout))
     {
         qDebug() << "ADB Failed";
         process.kill();
-        process.waitForFinished(ExecWaitTime);
-        return {false, {}};
+        process.waitForFinished(1000);
+        return {false, QString::fromUtf8(process.readAllStandardError())};
     }
     retval = process.readAllStandardOutput();
     exitCode = process.exitCode();
+    if (exitCode != 0 && retval.trimmed().isEmpty())
+    {
+        retval = QString::fromUtf8(process.readAllStandardError());
+    }
 #ifdef WIN32
     retval.replace("\r\n", "\n");
 #endif
     return {exitCode == 0, retval};
 }
 
-std::pair<bool, QString> adb_send_cmd(const QStringList &arguments)
+std::pair<bool, QString> adb_send_cmd(const QStringList &arguments, int timeoutMs)
 {
-    int code;
-    return adb_send_cmd(code, arguments);
+    int code = -1;
+    return adb_send_cmd(code, arguments, timeoutMs);
 }
 
 bool operator==(const AdbDevice &lhs, const AdbDevice &rhs)
@@ -78,7 +84,26 @@ QList<AdbDevice> Adb::getDevices()
         {
             if (line.startsWith("List of devices"))
                 continue;
-            devices.append(getDevice(line.split('\t').first()));
+            const QStringList parts = line.split('\t', Qt::SkipEmptyParts);
+            if (parts.isEmpty())
+                continue;
+            const QString serial = parts.first().trimmed();
+            if (serial.isEmpty())
+                continue;
+            const QString state = (parts.size() >= 2) ? parts[1].trimmed() : QString();
+            if (state == "offline" || state == "unauthorized")
+            {
+                constexpr auto NoAllowString = "(No allow)";
+                AdbDevice dev;
+                dev.devId = serial;
+                dev.model = NoAllowString;
+                dev.vendor = NoAllowString;
+                dev.marketingName = NoAllowString;
+                dev.displayName = NoAllowString;
+                devices.append(dev);
+                continue;
+            }
+            devices.append(getDevice(serial));
         }
     }
     return devices;
@@ -131,10 +156,16 @@ void Adb::connect(const QString &devId)
     }
     if (isConnected())
         disconnect();
+    if (deviceWatchTimer)
+    {
+        deviceWatchTimer->stop();
+        delete deviceWatchTimer;
+        deviceWatchTimer = nullptr;
+    }
     device = *iter;
     emit onDeviceChanged(device, AdbConState::Add);
     deviceWatchTimer = new QTimer(this);
-    deviceWatchTimer->start(100);
+    deviceWatchTimer->start(1000);
     QObject::connect(deviceWatchTimer, &QTimer::timeout, this, &Adb::onDeviceWatch);
 }
 
@@ -261,17 +292,20 @@ AdbConStatus Adb::deviceStatus(const QString &deviceId)
     if (!deviceId.isEmpty())
     {
         std::pair<bool, QString> reply = adb_send_cmd(QStringList() << "-s" << deviceId << "get-state");
+        res = reply.second.trimmed();
         if (reply.first)
         {
-            res = reply.second.trimmed();
-            if (res == "unauthorized" || res == "unathourized")
+            if (res == "unauthorized")
                 retval = UNAUTH;
             else if (res == "device")
                 retval = DEVICE;
         }
         else
         {
-            qDebug() << "Failed try get-state";
+            if (res.contains("unauthorized", Qt::CaseInsensitive))
+                retval = UNAUTH;
+            else
+                qDebug() << "Failed try get-state";
         }
     }
     return retval;

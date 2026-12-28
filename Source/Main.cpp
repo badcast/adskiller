@@ -11,6 +11,9 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QLockFile>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPalette>
@@ -18,11 +21,18 @@
 #include <QPixmap>
 #include <QPropertyAnimation>
 #include <QScreen>
-#include <QSharedMemory>
+#include <QSocketNotifier>
+#include <QStandardPaths>
 #include <QStyleFactory>
 #include <QTimer>
 #include <QWidget>
 #include <cmath>
+
+#ifdef Q_OS_UNIX
+#include <csignal>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
 
 #include "Begin.h"
 #include "MainWindow.h"
@@ -31,6 +41,62 @@
 
 constexpr auto ShowCommandPipe = "adskiller_window_show";
 constexpr auto HideCommandPipe = "adskiller_window_hide";
+constexpr auto InstanceServerName = "imister.kz-app_adskiller_v1_ipc";
+
+#ifdef Q_OS_UNIX
+static int g_sigFd[2] = {-1, -1};
+
+static void posixSignalHandler(int)
+{
+    char byte = 1;
+    const auto ignored = ::write(g_sigFd[0], &byte, sizeof(byte));
+    (void)ignored;
+}
+
+static void installUnixSignalHandlers(QApplication &app)
+{
+    if (::socketpair(AF_UNIX, SOCK_STREAM, 0, g_sigFd) != 0)
+        return;
+
+    auto *notifier = new QSocketNotifier(g_sigFd[1], QSocketNotifier::Read, &app);
+    QObject::connect(notifier, &QSocketNotifier::activated, &app, [notifier]() {
+        notifier->setEnabled(false);
+        char buf[16];
+        const auto ignored = ::read(g_sigFd[1], buf, sizeof(buf));
+        (void)ignored;
+        QCoreApplication::quit();
+    });
+
+    struct sigaction sa{};
+    sa.sa_handler = posixSignalHandler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_RESTART;
+    ::sigaction(SIGINT, &sa, nullptr);
+    ::sigaction(SIGTERM, &sa, nullptr);
+}
+
+static void cleanupUnixSignalHandlers()
+{
+    if (g_sigFd[0] >= 0)
+    {
+        ::close(g_sigFd[0]);
+        g_sigFd[0] = -1;
+    }
+    if (g_sigFd[1] >= 0)
+    {
+        ::close(g_sigFd[1]);
+        g_sigFd[1] = -1;
+    }
+}
+#endif
+
+static QString lockFilePath(const QString &name)
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (dir.isEmpty())
+        dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    return QDir(dir).filePath(name);
+}
 
 bool checkout();
 QWidget *createBanner();
@@ -155,28 +221,51 @@ int main(int argc, char **argv)
     int exitCode;
     QApplication app(argc, argv);
 
-    QSharedMemory sharedMemUpdate("imister.kz-app_adskiller_v1_update");
-    if (sharedMemUpdate.attach() || !checkout())
+#ifdef Q_OS_UNIX
+    installUnixSignalHandlers(app);
+#endif
+
+    QLockFile updateLock(lockFilePath(QStringLiteral("adskiller_v1_update.lock")));
+    updateLock.setStaleLockTime(0);
+    if (!updateLock.tryLock(0))
     {
+#ifdef Q_OS_UNIX
+        cleanupUnixSignalHandlers();
+#endif
         return EXIT_FAILURE;
     }
-    QSharedMemory sharedMem("imister.kz-app_adskiller_v1");
-    if (sharedMem.attach())
+    updateLock.unlock();
+
+    if (!checkout())
     {
-        sharedMem.lock();
-        int len = qMin<int>(strlen(ShowCommandPipe), sharedMem.size());
-        memcpy(sharedMem.data(), ShowCommandPipe, len);
-        sharedMem.unlock();
-        sharedMem.detach();
+#ifdef Q_OS_UNIX
+        cleanupUnixSignalHandlers();
+#endif
+        return EXIT_FAILURE;
+    }
+
+    QLockFile lockFile(lockFilePath(QStringLiteral("adskiller_v1.lock")));
+    lockFile.setStaleLockTime(0);
+    if (!lockFile.tryLock(100))
+    {
+        QLocalSocket socket;
+        socket.connectToServer(InstanceServerName);
+        if (socket.waitForConnected(500))
+        {
+            socket.write(ShowCommandPipe);
+            socket.flush();
+            socket.waitForBytesWritten(500);
+            socket.disconnectFromServer();
+        }
+#ifdef Q_OS_UNIX
+        cleanupUnixSignalHandlers();
+#endif
         return EXIT_SUCCESS;
     }
-    if (!sharedMem.create(128))
-    {
-        return EXIT_FAILURE;
-    }
-    sharedMem.lock();
-    memset(sharedMem.data(), 0, sharedMem.size());
-    sharedMem.unlock();
+
+    QLocalServer::removeServer(InstanceServerName);
+    QLocalServer ipcServer;
+    ipcServer.listen(InstanceServerName);
 
     QWidget *banner = createBanner();
 
@@ -186,29 +275,28 @@ int main(int argc, char **argv)
     MainWindow *w = new MainWindow;
     MainWindow::current = w;
     w->app = &app;
-    w->delayUICallLoop(100, [&sharedMem, &w]() -> bool {
-        if (!sharedMem.lock())
-            return true;
 
-        const char *data = reinterpret_cast<const char *>(sharedMem.constData());
-        int len = 0;
-        while (len < sharedMem.size() && data[len] != '\0')
+    QObject::connect(&ipcServer, &QLocalServer::newConnection, &app, [&ipcServer, &w]() {
+        while (QLocalSocket *client = ipcServer.nextPendingConnection())
         {
-            len++;
+            QObject::connect(client, &QLocalSocket::readyRead, client, [client, &w]() {
+                const QString cmd = QString::fromLatin1(client->readAll()).trimmed();
+                if (w)
+                {
+                    if (cmd == ShowCommandPipe)
+                    {
+                        w->showNormal();
+                        w->raise();
+                        w->activateWindow();
+                    }
+                    else if (cmd == HideCommandPipe)
+                    {
+                        w->hide();
+                    }
+                }
+            });
+            QObject::connect(client, &QLocalSocket::disconnected, client, &QObject::deleteLater);
         }
-        QString cmd = QString::fromLatin1(data, len);
-
-        if (cmd == ShowCommandPipe)
-        {
-            w->showNormal();
-        }
-        if (cmd == HideCommandPipe)
-        {
-            w->hide();
-        }
-        memset(sharedMem.data(), 0, 1);
-        sharedMem.unlock();
-        return true;
     });
 
     QTimer::singleShot(3000, [&]() {
@@ -234,9 +322,14 @@ int main(int argc, char **argv)
     });
 
     exitCode = app.exec();
+    ipcServer.close();
+    QLocalServer::removeServer(InstanceServerName);
     if (w != nullptr)
         delete w;
-    sharedMem.detach();
+    lockFile.unlock();
+#ifdef Q_OS_UNIX
+    cleanupUnixSignalHandlers();
+#endif
     return exitCode;
 }
 

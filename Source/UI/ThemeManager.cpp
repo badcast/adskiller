@@ -78,21 +78,21 @@ const QHash<QString, Token> &tokenTable()
              "#080e1a",
              "#050b14",
              "#08111d"},
-            {"#1c1c1e", "#f5f5f7", Group::Surface});
+            {"#141416", "#f4f4f7", Group::Surface});
         add({"#0f172a", "#131e35", "#161f33", "#141b2d", "#0e1526", "#0d1527", "#141c2e", "#141e33", "#111827"},
-            {"#2c2c2e", "#ffffff", Group::Surface});
-        add({"#1e293b"}, {"#38383a", "#e5e5ea", Group::Border});
-        add({"#334155"}, {"#48484a", "#d1d1d6", Group::Border});
+            {"#1e1e22", "#ffffff", Group::Surface});
+        add({"#1e293b"}, {"#2e2e34", "#e4e4e9", Group::Border});
+        add({"#334155"}, {"#3d3d45", "#d0d0d8", Group::Border});
         add({"#38bdf8", "#0284c7", "#00e5ff", "#4cc2ff", "#0078d4", "#0ea5e9", "#7dd3fc", "#0891b2", "#005fb8"},
-            {"#0071e3", "#0071e3", Group::Accent});
-        add({"#0369a1"}, {"#0077ed", "#0062c4", Group::Accent});
-        add({"#075985"}, {"#0062c4", "#0058b0", Group::Accent});
-        add({"#f8fafc", "#f1f5f9"}, {"#f5f5f7", "#1d1d1f", Group::Text});
-        add({"#e2e8f0", "#e3e5e8", "#e5e7eb", "#e0e0e0"}, {"#e5e5ea", "#3a3a3c", Group::Text});
-        add({"#cbd5e1", "#d1d5db", "#bac0cb"}, {"#d1d1d6", "#3a3a3c", Group::Text});
-        add({"#94a3b8", "#9ca3af", "#a1a1aa", "#8e9297", "#a0aabf"}, {"#98989d", "#6e6e73", Group::Text});
-        add({"#64748b", "#71717a", "#6b7280", "#7e8590", "#72767d"}, {"#8e8e93", "#8e8e93", Group::Text});
-        add({"#475569", "#4b5563"}, {"#636366", "#aeaeb2", Group::Text});
+            {"#0a84ff", "#0071e3", Group::Accent});
+        add({"#0369a1"}, {"#2997ff", "#0062c4", Group::Accent});
+        add({"#075985"}, {"#0068d6", "#0052a3", Group::Accent});
+        add({"#f8fafc", "#f1f5f9"}, {"#f4f4f6", "#18181b", Group::Text});
+        add({"#e2e8f0", "#e3e5e8", "#e5e7eb", "#e0e0e0"}, {"#e4e4ea", "#27272a", Group::Text});
+        add({"#cbd5e1", "#d1d5db", "#bac0cb"}, {"#d0d0d8", "#27272a", Group::Text});
+        add({"#94a3b8", "#9ca3af", "#a1a1aa", "#8e9297", "#a0aabf"}, {"#a0a0ab", "#52525b", Group::Text});
+        add({"#64748b", "#71717a", "#6b7280", "#7e8590", "#72767d"}, {"#868692", "#71717a", Group::Text});
+        add({"#475569", "#4b5563"}, {"#5e5e69", "#8e8e98", Group::Text});
         return m;
     }();
     return t;
@@ -112,7 +112,8 @@ bool isStrongFill(const QString &c)
 bool isAccent(const QString &c)
 {
     return c == QLatin1String("#0071e3") || c == QLatin1String("#0077ed") || c == QLatin1String("#0062c4")
-           || c == QLatin1String("#0058b0");
+           || c == QLatin1String("#0052a3") || c == QLatin1String("#0058b0") || c == QLatin1String("#0a84ff")
+           || c == QLatin1String("#2997ff") || c == QLatin1String("#0068d6");
 }
 
 enum class Kind
@@ -616,9 +617,9 @@ public:
         setAttribute(Qt::WA_TransparentForMouseEvents);
         card->installEventFilter(this);
         auto *shadow = new QGraphicsDropShadowEffect(this);
-        shadow->setBlurRadius(28);
-        shadow->setOffset(0, 4);
-        shadow->setColor(QColor(0, 0, 0, 36));
+        shadow->setBlurRadius(20);
+        shadow->setOffset(0, 3);
+        shadow->setColor(QColor(0, 0, 0, 22));
         setGraphicsEffect(shadow);
         sync();
     }
@@ -630,7 +631,7 @@ protected:
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(Qt::NoPen);
         p.setBrush(Qt::white);
-        p.drawRoundedRect(rect(), 16, 16);
+        p.drawRoundedRect(rect(), 12, 12);
     }
 
     bool eventFilter(QObject *obj, QEvent *e) override
@@ -833,19 +834,20 @@ QPalette ThemeManager::buildPalette(Theme theme)
     QPalette p;
     if (theme == Theme::Dark)
     {
-        const QColor text(0xf5, 0xf5, 0xf7);
-        const QColor muted(0x98, 0x98, 0x9d);
-        const QColor accent(0x00, 0x71, 0xe3);
-        const QColor window(0x1c, 0x1c, 0x1e);
-        const QColor surface(0x2c, 0x2c, 0x2e);
+        const QColor text(0xf4, 0xf4, 0xf6);
+        const QColor muted(0xa0, 0xa0, 0xab);
+        const QColor disabled(0x5e, 0x5e, 0x69);
+        const QColor accent(0x0a, 0x84, 0xff);
+        const QColor window(0x14, 0x14, 0x16);
+        const QColor surface(0x1e, 0x1e, 0x22);
         p.setColor(QPalette::Window, window);
         p.setColor(QPalette::WindowText, text);
         p.setColor(QPalette::Base, surface);
-        p.setColor(QPalette::AlternateBase, window);
+        p.setColor(QPalette::AlternateBase, QColor(0x23, 0x23, 0x28));
         p.setColor(QPalette::ToolTipBase, surface);
         p.setColor(QPalette::ToolTipText, text);
         p.setColor(QPalette::Text, text);
-        p.setColor(QPalette::Button, surface);
+        p.setColor(QPalette::Button, QColor(0x27, 0x27, 0x2c));
         p.setColor(QPalette::ButtonText, text);
         p.setColor(QPalette::BrightText, accent);
         p.setColor(QPalette::Link, accent);
@@ -853,25 +855,26 @@ QPalette ThemeManager::buildPalette(Theme theme)
         p.setColor(QPalette::HighlightedText, Qt::white);
         p.setColor(QPalette::PlaceholderText, muted);
 
-        p.setColor(QPalette::Disabled, QPalette::WindowText, muted);
-        p.setColor(QPalette::Disabled, QPalette::Text, muted);
-        p.setColor(QPalette::Disabled, QPalette::ButtonText, muted);
-        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x38, 0x38, 0x3a));
-        p.setColor(QPalette::Disabled, QPalette::HighlightedText, muted);
+        p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+        p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+        p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x2e, 0x2e, 0x34));
+        p.setColor(QPalette::Disabled, QPalette::HighlightedText, disabled);
     }
     else
     {
-        const QColor text(0x1d, 0x1d, 0x1f);
-        const QColor muted(0x8e, 0x8e, 0x93);
+        const QColor text(0x18, 0x18, 0x1b);
+        const QColor muted(0x71, 0x71, 0x7a);
+        const QColor disabled(0x8e, 0x8e, 0x98);
         const QColor accent(0x00, 0x71, 0xe3);
-        p.setColor(QPalette::Window, QColor(0xf5, 0xf5, 0xf7));
+        p.setColor(QPalette::Window, QColor(0xf4, 0xf4, 0xf7));
         p.setColor(QPalette::WindowText, text);
         p.setColor(QPalette::Base, Qt::white);
-        p.setColor(QPalette::AlternateBase, QColor(0xf5, 0xf5, 0xf7));
+        p.setColor(QPalette::AlternateBase, QColor(0xf8, 0xf8, 0xfb));
         p.setColor(QPalette::ToolTipBase, Qt::white);
         p.setColor(QPalette::ToolTipText, text);
         p.setColor(QPalette::Text, text);
-        p.setColor(QPalette::Button, Qt::white);
+        p.setColor(QPalette::Button, QColor(0xea, 0xea, 0xef));
         p.setColor(QPalette::ButtonText, text);
         p.setColor(QPalette::BrightText, accent);
         p.setColor(QPalette::Link, accent);
@@ -879,11 +882,11 @@ QPalette ThemeManager::buildPalette(Theme theme)
         p.setColor(QPalette::HighlightedText, Qt::white);
         p.setColor(QPalette::PlaceholderText, muted);
 
-        p.setColor(QPalette::Disabled, QPalette::WindowText, muted);
-        p.setColor(QPalette::Disabled, QPalette::Text, muted);
-        p.setColor(QPalette::Disabled, QPalette::ButtonText, muted);
-        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0xd1, 0xd1, 0xd6));
-        p.setColor(QPalette::Disabled, QPalette::HighlightedText, muted);
+        p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+        p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+        p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+        p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0xd0, 0xd0, 0xd8));
+        p.setColor(QPalette::Disabled, QPalette::HighlightedText, disabled);
     }
     return p;
 }

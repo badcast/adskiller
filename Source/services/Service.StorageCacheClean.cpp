@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 
 #include <QApplication>
@@ -195,7 +196,7 @@ public:
 
     void requestStop()
     {
-        m_stopped = true;
+        m_stopped.store(true);
     }
 
 public slots:
@@ -269,18 +270,7 @@ public slots:
 
             QString friendly = !pkg.appName.isEmpty() ? pkg.appName : AdbShell::friendlyAppName(pkg.packageName);
 
-            QPixmap appIcon;
-            QByteArray iconData;
-            if (m_showIcon)
-                fileIO.extractPackageIconData(pkg.apkPath, pkg.packageName);
-            if (!iconData.isEmpty())
-            {
-                appIcon.loadFromData(iconData);
-            }
-            if (appIcon.isNull())
-            {
-                appIcon = Generic::generateFallbackIcon(friendly, pkg.packageName, false);
-            }
+            QPixmap appIcon = Generic::generateFallbackIcon(friendly, pkg.packageName, false);
 
             emit sigAppIconDiscovered(pkg.packageName, appIcon);
 
@@ -411,10 +401,13 @@ public slots:
                 QThread::msleep(50);
             }
 
-            // Global find & remove thumbnails
-            fileIO.commandQueueWait(
-                QStringList() << "find" << "/sdcard" << "-type" << "d" << "-name" << ".thumbnails" << "-exec" << "rm"
-                              << "-rf" << "{}" << "+");
+            if (!m_stopped)
+            {
+                // Global find & remove thumbnails
+                fileIO.commandQueueWait(
+                    QStringList() << "find" << "/sdcard" << "-type" << "d" << "-name" << ".thumbnails" << "-exec" << "rm"
+                                  << "-rf" << "{}" << "+");
+            }
         }
 
         // Clean temporary system files
@@ -425,16 +418,32 @@ public slots:
             emit sigLog("Очистка временных файлов /data/local/tmp...", 0);
             fileIO.commandQueueWait(QStringList() << "rm" << "-rf" << "/data/local/tmp/*");
 
-            emit sigLog("Сброс буферов logcat...", 0);
-            fileIO.commandQueueWait(QStringList() << "logcat" << "-c");
+            if (!m_stopped)
+            {
+                emit sigLog("Сброс буферов logcat...", 0);
+                fileIO.commandQueueWait(QStringList() << "logcat" << "-c");
+            }
 
-            emit sigLog("Обновление медиабиблиотеки (Media Scanner Broadcast)...", 0);
-            fileIO.commandQueueWait(
-                QStringList() << "am" << "broadcast" << "-a" << "android.intent.action.MEDIA_MOUNTED" << "-d"
-                              << "file:///sdcard");
+            if (!m_stopped)
+            {
+                emit sigLog("Обновление медиабиблиотеки (Media Scanner Broadcast)...", 0);
+                fileIO.commandQueueWait(
+                    QStringList() << "am" << "broadcast" << "-a" << "android.intent.action.MEDIA_MOUNTED" << "-d"
+                                  << "file:///sdcard");
+            }
 
-            emit sigLog("Сброс системных дисковых буферов (sync)...", 0);
-            fileIO.commandQueueWait(QStringList() << "sync");
+            if (!m_stopped)
+            {
+                emit sigLog("Сброс системных дисковых буферов (sync)...", 0);
+                fileIO.commandQueueWait(QStringList() << "sync");
+            }
+        }
+
+        if (m_stopped)
+        {
+            emit sigStatsUpdated(appCacheFreed, thumbnailsCount, thumbnailsFreed, stoppedCount);
+            emit sigFinished(false, "Очистка остановлена пользователем");
+            return;
         }
 
         // Final state and stats
@@ -480,7 +489,7 @@ private:
     bool m_cleanThumbnails = true;
     bool m_stopApps = true;
     bool m_cleanTemp = true;
-    bool m_stopped = false;
+    std::atomic<bool> m_stopped{false};
 };
 
 // StorageCacheCleanWidget
@@ -493,16 +502,26 @@ StorageCacheCleanWidget::StorageCacheCleanWidget(QWidget *parent)
 
 StorageCacheCleanWidget::~StorageCacheCleanWidget()
 {
-    stopClean();
+    if (m_worker)
+    {
+        m_worker->requestStop();
+        m_worker->disconnect(this);
+        if (m_iconsStrip)
+            m_worker->disconnect(m_iconsStrip);
+    }
+    if (m_workerThread)
+    {
+        m_workerThread->disconnect(this);
+        m_workerThread->quit();
+        m_workerThread->wait(3000);
+    }
+    m_worker = nullptr;
+    m_workerThread = nullptr;
 }
 
 void StorageCacheCleanWidget::setDevice(const AdbDevice &device)
 {
     m_device = device;
-    if (!device.devId.isEmpty())
-    {
-        m_fileIO.connect(device.devId);
-    }
     updateDeviceHeader();
 }
 
@@ -774,7 +793,7 @@ void StorageCacheCleanWidget::onStopClicked()
 
 void StorageCacheCleanWidget::startClean()
 {
-    if (m_isCleaning)
+    if (m_isCleaning || m_workerThread)
         return;
 
     m_isCleaning = true;
@@ -799,28 +818,49 @@ void StorageCacheCleanWidget::startClean()
         updateDeviceHeader();
     }
 
-    m_workerThread = new QThread(this);
-    m_worker = new StorageCacheCleanWorker(
+    QThread *thread = new QThread(this);
+    StorageCacheCleanWorker *worker = new StorageCacheCleanWorker(
         devId,
         m_chkIconShown->isChecked(),
         m_chkAppCache->isChecked(),
         m_chkThumbnails->isChecked(),
         m_chkStopApps->isChecked(),
         m_chkTempFiles->isChecked());
-    m_worker->moveToThread(m_workerThread);
+    worker->moveToThread(thread);
+    m_workerThread = thread;
+    m_worker = worker;
 
-    connect(m_workerThread, &QThread::started, m_worker, &StorageCacheCleanWorker::process);
-    connect(m_worker, &StorageCacheCleanWorker::sigProgress, this, &StorageCacheCleanWidget::onWorkerProgress);
-    connect(m_worker, &StorageCacheCleanWorker::sigLog, this, &StorageCacheCleanWidget::onWorkerLog);
-    connect(m_worker, &StorageCacheCleanWorker::sigStatsUpdated, this, &StorageCacheCleanWidget::onWorkerStatsUpdated);
-    connect(m_worker, &StorageCacheCleanWorker::sigAppIconDiscovered, m_iconsStrip, &RunningAppIconsStrip::addAppIcon);
-    connect(m_worker, &StorageCacheCleanWorker::sigFinished, this, &StorageCacheCleanWidget::onWorkerFinished);
+    connect(thread, &QThread::started, worker, &StorageCacheCleanWorker::process);
+    connect(worker, &StorageCacheCleanWorker::sigProgress, this, &StorageCacheCleanWidget::onWorkerProgress);
+    connect(worker, &StorageCacheCleanWorker::sigLog, this, &StorageCacheCleanWidget::onWorkerLog);
+    connect(worker, &StorageCacheCleanWorker::sigStatsUpdated, this, &StorageCacheCleanWidget::onWorkerStatsUpdated);
+    connect(worker, &StorageCacheCleanWorker::sigAppIconDiscovered, m_iconsStrip, &RunningAppIconsStrip::addAppIcon);
+    connect(worker, &StorageCacheCleanWorker::sigFinished, this, &StorageCacheCleanWidget::onWorkerFinished);
 
-    connect(m_worker, &StorageCacheCleanWorker::sigFinished, m_workerThread, &QThread::quit);
-    connect(m_workerThread, &QThread::finished, m_worker, &QObject::deleteLater);
-    connect(m_workerThread, &QThread::finished, m_workerThread, &QObject::deleteLater);
+    connect(worker, &StorageCacheCleanWorker::sigFinished, thread, &QThread::quit);
+    connect(thread, &QThread::finished, this, [this, thread, worker]() {
+        if (m_worker == worker)
+            m_worker = nullptr;
+        if (m_workerThread == thread)
+            m_workerThread = nullptr;
+        if (m_isCleaning)
+        {
+            m_isCleaning = false;
+            m_btnStart->setEnabled(true);
+            m_btnStop->setEnabled(false);
+            m_chkIconShown->setEnabled(true);
+            m_chkAppCache->setEnabled(true);
+            m_chkThumbnails->setEnabled(true);
+            m_chkStopApps->setEnabled(true);
+            m_chkTempFiles->setEnabled(true);
+            m_visualizer->setRunning(false);
+            m_iconsStrip->stopRunning();
+        }
+    });
+    connect(thread, &QThread::finished, worker, &QObject::deleteLater);
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
 
-    m_workerThread->start();
+    thread->start();
 }
 
 void StorageCacheCleanWidget::stopClean()
@@ -828,22 +868,14 @@ void StorageCacheCleanWidget::stopClean()
     if (!m_isCleaning)
         return;
 
+    m_btnStop->setEnabled(false);
     if (m_worker)
         m_worker->requestStop();
-
-    m_isCleaning = false;
-    m_btnStart->setEnabled(true);
-    m_btnStop->setEnabled(false);
-    m_chkIconShown->setEnabled(true);
-    m_chkAppCache->setEnabled(true);
-    m_chkThumbnails->setEnabled(true);
-    m_chkStopApps->setEnabled(true);
-    m_chkTempFiles->setEnabled(true);
 
     m_visualizer->setRunning(false);
     m_iconsStrip->stopRunning();
 
-    onWorkerLog("Очистка остановлена пользователем.", 2);
+    onWorkerLog("Остановка очистки...", 2);
 }
 
 void StorageCacheCleanWidget::resetSession()
@@ -1063,7 +1095,10 @@ void StorageCacheCleanWidget::onWorkerFinished(bool success, const QString &summ
     m_chkStopApps->setEnabled(true);
     m_chkTempFiles->setEnabled(true);
 
-    m_visualizer->setCompleted(success, summary);
+    if (success)
+        m_visualizer->setCompleted(true, summary);
+    else
+        m_visualizer->setRunning(false);
     m_iconsStrip->stopRunning();
 
     // Do NOT navigate away to cabinet: user stays in StorageCacheCleanWidget!

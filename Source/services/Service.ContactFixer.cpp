@@ -1396,6 +1396,9 @@ void ContactFixerWidget::onQuickAddContact()
 
 void ContactFixerWidget::resetSession()
 {
+    if (m_fileIO.isConnect())
+        m_fileIO.disconnect();
+    m_device = AdbDevice {};
     if (d)
         d->vcards.clear();
     m_items.clear();

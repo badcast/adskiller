@@ -1,3 +1,4 @@
+#include <atomic>
 #include <tuple>
 #include <memory>
 #include <functional>
@@ -36,19 +37,19 @@ static QString bOutHeads;
 static QString bAdbDeviceSerial;
 static QThread *bBoostThread = nullptr;
 static QMutex *bMutex = nullptr;
-static BoostRamStatus bStatus = BoostRamStatus::Idle;
-static int bProgress = 0;
-static int bCmd = 0;
+static std::atomic<BoostRamStatus> bStatus {BoostRamStatus::Idle};
+static std::atomic<int> bProgress {0};
+static std::atomic<int> bCmd {0};
 
 static void boostram_kill_proc();
-static bool boostram_clean_cmd();
+static bool boostram_clean_cmd(bool force = false);
 static void boostram_awake(BoostRamService *service);
 
 static inline std::pair<QStringList, int> boostram_read_log()
 {
     QMutexLocker locker(bMutex);
     (void) locker;
-    return {QStringList(std::move(bOutLogs)), bProgress};
+    return {QStringList(std::move(bOutLogs)), bProgress.load()};
 }
 
 static inline QString boostram_read_head()
@@ -89,6 +90,7 @@ BoostRamService::BoostRamService(QObject *parent)
 BoostRamService::~BoostRamService()
 {
     stop();
+    boostram_clean_cmd(true);
 }
 
 QString BoostRamService::uuid() const
@@ -98,7 +100,7 @@ QString BoostRamService::uuid() const
 
 QString BoostRamService::getInternalData()
 {
-    QStringList data {"Device = " + mAdbDevice.devId, "Progress = " + QString::number(bProgress) + "%"};
+    QStringList data {"Device = " + mAdbDevice.devId, "Progress = " + QString::number(bProgress.load()) + "%"};
     if (processLogStatus)
     {
         auto *model = qobject_cast<QStringListModel *>(processLogStatus->model());
@@ -190,6 +192,12 @@ bool BoostRamService::start()
     sendCheckPull();
     if (!canStart())
         return false;
+    if (bBoostThread != nullptr)
+    {
+        if (bMutex)
+            boostram_write_log("Процесс уже запущен.");
+        return false;
+    }
     if (pushButtonReRun)
         pushButtonReRun->setEnabled(false);
 
@@ -244,12 +252,6 @@ bool BoostRamService::start()
             }
         });
     });
-
-    if (bBoostThread != nullptr)
-    {
-        boostram_write_log("Процесс уже запущен.");
-        return false;
-    }
 
     bMutex = new QMutex();
     bBoostThread = new QThread();
@@ -333,21 +335,23 @@ void BoostRamService::circleRamStateReset()
     animation->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
-static bool boostram_clean_cmd()
+static bool boostram_clean_cmd(bool force)
 {
-    if (bStatus == BoostRamStatus::Running)
+    if (!force && bStatus == BoostRamStatus::Running)
         return false;
-    if (bMutex)
-    {
-        delete bMutex;
-        bMutex = nullptr;
-    }
     if (bBoostThread)
     {
+        if (force)
+            bCmd = CommandExecForceKill;
         bBoostThread->quit();
         bBoostThread->wait();
         delete bBoostThread;
         bBoostThread = nullptr;
+    }
+    if (bMutex)
+    {
+        delete bMutex;
+        bMutex = nullptr;
     }
     return true;
 }

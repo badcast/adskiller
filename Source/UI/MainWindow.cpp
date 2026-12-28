@@ -903,7 +903,7 @@ void MainWindow::initServiceModules()
                                   "#38BDF8;'>«%1»</b> на вашем балансе не хватает средств.</p>"
                                   "<table style='width: 100%; border-collapse: collapse; margin-bottom: 12px; "
                                   "background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); "
-                                  "border-radius: 0px;'>"
+                                  "border-radius: 8px;'>"
                                   "<tr><td style='padding: 6px 10px; color: #94A3B8;'>Стоимость услуги:</td><td "
                                   "style='padding: 6px 10px; text-align: right; font-weight: bold; color: #F8FAFC;'>%2 "
                                   "%3</td></tr>"
@@ -940,7 +940,7 @@ void MainWindow::initServiceModules()
                             "   background-color: #0F172A;"
                             "   color: #F8FAFC;"
                             "   border: 1px solid #334155;"
-                            "   border-radius: 0px;"
+                            "   border-radius: 12px;"
                             "}"
                             "QLabel {"
                             "   color: #F8FAFC;"
@@ -950,10 +950,10 @@ void MainWindow::initServiceModules()
                             "   background-color: #1E293B;"
                             "   color: #F8FAFC;"
                             "   border: 1px solid #334155;"
-                            "   border-radius: 0px;"
+                            "   border-radius: 7px;"
                             "   padding: 6px 16px;"
                             "   font-size: 12px;"
-                            "   font-weight: bold;"
+                            "   font-weight: 600;"
                             "   min-width: 85px;"
                             "}"
                             "QPushButton:hover {"
@@ -980,7 +980,7 @@ void MainWindow::initServiceModules()
                                 "   font-size: 12px;"
                                 "   font-weight: bold;"
                                 "   border: 1px solid #B45309;"
-                                "   border-radius: 0px;"
+                                "   border-radius: 7px;"
                                 "   padding: 6px 16px;"
                                 "   min-width: 125px;"
                                 "}"
@@ -1005,7 +1005,7 @@ void MainWindow::initServiceModules()
                                 "   font-size: 12px;"
                                 "   font-weight: bold;"
                                 "   border: 1px solid #0284C7;"
-                                "   border-radius: 0px;"
+                                "   border-radius: 7px;"
                                 "   padding: 6px 16px;"
                                 "   min-width: 110px;"
                                 "}"
@@ -1764,7 +1764,7 @@ void MainWindow::updateDevicePageInstructions(DeviceConnectType type)
             "или <b>DFU</b>. Приложение автоматически определит его и откроет прошивку."
             "    </p>"
             "  </div>"
-            "  <div style=\" border: 1px dashed #0284C7; border-radius: 0px; padding: 9px "
+            "  <div style=\" border: 1px dashed #0284C7; border-radius: 10px; padding: 9px "
             "12px; margin-top: 6px;\">"
             "    <span style=\"color: #00E5FF; font-size: 11.5px; font-weight: 600;\"><img src=\":/svg/lightbulb\" "
             "width=\"13\" height=\"13\" style=\"vertical-align:middle;\"/> Устройство не определяется?</span>"
@@ -1789,7 +1789,7 @@ void MainWindow::updateDevicePageInstructions(DeviceConnectType type)
             ui->label_5->setStyleSheet(
                 ""
                 "border: 1px solid #0284C7;"
-                "border-radius: 0px;"
+                "border-radius: 10px;"
                 "color: #00E5FF;"
                 "font-size: 12.5px;"
                 "font-weight: 600;"
@@ -1840,7 +1840,7 @@ void MainWindow::updateDevicePageInstructions(DeviceConnectType type)
             "разрешать с этого компьютера»</b> и нажмите <b>ОК</b>."
             "    </p>"
             "  </div>"
-            "  <div style=\" border: 1px dashed #0284C7; border-radius: 0px; padding: 9px "
+            "  <div style=\" border: 1px dashed #0284C7; border-radius: 10px; padding: 9px "
             "12px; margin-top: 6px;\">"
             "    <span style=\"color: #00E5FF; font-size: 11.5px; font-weight: 600;\"><img src=\":/svg/lightbulb\" "
             "width=\"13\" height=\"13\" style=\"vertical-align:middle;\"/> Телефон не определяется?</span>"
@@ -1866,7 +1866,7 @@ void MainWindow::updateDevicePageInstructions(DeviceConnectType type)
             ui->label_5->setStyleSheet(
                 ""
                 "border: 1px solid #0284C7;"
-                "border-radius: 0px;"
+                "border-radius: 10px;"
                 "color: #00E5FF;"
                 "font-size: 12.5px;"
                 "font-weight: 600;"
@@ -1990,12 +1990,12 @@ void MainWindow::pageShownPreStart(int page)
             }
 
             const auto selection = ++deviceSelectionGeneration;
-            delayUI(500);
-            if (curPage != DevicesPage || selection != deviceSelectionGeneration)
-                return;
+            QTimer::singleShot(500, this, [this, selection]() {
+                if (curPage != DevicesPage || selection != deviceSelectionGeneration)
+                    return;
 
-            using AndroidDevices = QList<std::pair<AdbDevice, AdbConStatus>>;
-            delayUICallLoop(300, [this, selection, scan = QFuture<AndroidDevices>()]() mutable -> bool {
+                using AndroidDevices = QList<std::pair<AdbDevice, AdbConStatus>>;
+                delayUICallLoop(300, [this, selection, scan = QFuture<AndroidDevices>()]() mutable -> bool {
                 if (selection != deviceSelectionGeneration)
                 {
                     scan.cancel();
@@ -2015,7 +2015,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     ""
                                     "border: 1px solid #0284C7;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #00E5FF;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2073,7 +2073,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     "background-color: #0D261A;"
                                     "border: 1px solid #059669;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #34D399;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2095,7 +2095,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     "background-color: #241A08;"
                                     "border: 1px solid #D97706;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #FBBF24;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2144,7 +2144,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     ""
                                     "border: 1px solid #0284C7;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #00E5FF;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2197,7 +2197,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     "background-color: #0D261A;"
                                     "border: 1px solid #059669;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #34D399;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2221,7 +2221,7 @@ void MainWindow::pageShownPreStart(int page)
                                 ui->label_5->setStyleSheet(
                                     "background-color: #241A08;"
                                     "border: 1px solid #D97706;"
-                                    "border-radius: 0px;"
+                                    "border-radius: 10px;"
                                     "color: #FBBF24;"
                                     "font-size: 12.5px;"
                                     "font-weight: 600;"
@@ -2237,11 +2237,13 @@ void MainWindow::pageShownPreStart(int page)
                 {
                     deviceSelectSwitched = true;
                     deviceLeftAnimator->start();
-                    delayUI(1800);
-                    if (selection != deviceSelectionGeneration)
-                        return false;
-                    if (curPage == DevicesPage && ServiceProvider::currentService())
-                        showPageLoader(ServiceProvider::currentService()->targetPage());
+                    QTimer::singleShot(1800, this, [this, selection]() {
+                        if (selection != deviceSelectionGeneration)
+                            return;
+                        if (curPage == DevicesPage && ServiceProvider::currentService())
+                            showPageLoader(ServiceProvider::currentService()->targetPage());
+                    });
+                    return false;
                 }
                 if (curPage != DevicesPage)
                 {
@@ -2252,6 +2254,7 @@ void MainWindow::pageShownPreStart(int page)
                         vis->stopAnimation();
                 }
                 return curPage == DevicesPage;
+            });
             });
 
             break;
@@ -2653,23 +2656,23 @@ void MainWindow::updateCabinetUserCard()
 
     static const QString VIP_BUTTON_YELLOW_STYLE = QStringLiteral(
         "QPushButton {"
-        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FDE047, stop:0.5 #F59E0B, stop:1 #D97706);"
-        "    color: #000000;"
+        "    background-color: #F59E0B;"
+        "    color: #111827;"
         "    font-size: 11px;"
-        "    font-weight: 800;"
-        "    border: 1px solid #FBBF24;"
-        "    border-radius: 0px;"
-        "    padding: 2px 10px;"
+        "    font-weight: 700;"
+        "    border: 1px solid #D97706;"
+        "    border-radius: 6px;"
+        "    padding: 3px 12px;"
         "}"
         "QPushButton:hover {"
-        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FEF08A, stop:0.5 #FBBF24, stop:1 #F59E0B);"
-        "    border-color: #FDE047;"
-        "    color: #000000;"
+        "    background-color: #FBBF24;"
+        "    border-color: #F59E0B;"
+        "    color: #111827;"
         "}"
         "QPushButton:pressed {"
-        "    background: #D97706;"
+        "    background-color: #D97706;"
         "    border-color: #B45309;"
-        "    color: #000000;"
+        "    color: #111827;"
         "}");
 
     if (!isAuthed)
@@ -2685,8 +2688,8 @@ void MainWindow::updateCabinetUserCard()
             "QFrame#cabinetSideRow {"
             "    background-color: #070B14;"
             "    border: 1px solid #1E293B;"
-            "    border-radius: 0px;"
-            "    padding: 2px 6px;"
+            "    border-radius: 8px;"
+            "    padding: 4px 8px;"
             "}"
             "QFrame#cabinetSideRow:hover {"
             "    border-color: #334155;"
@@ -2705,7 +2708,7 @@ void MainWindow::updateCabinetUserCard()
         if (onlineBadge)
             onlineBadge->setStyleSheet(
                 "color: #34D399; font-size: 9.5px; font-weight: bold; padding: 2px 7px; background-color: rgba(52, "
-                "211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 0px;");
+                "211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 999px;");
         if (btnAddCredits)
             btnAddCredits->setStyleSheet(QString());
         if (btnAddVip)
@@ -2725,17 +2728,16 @@ void MainWindow::updateCabinetUserCard()
         // VIP: gold gradient
         ui->frame_7->setStyleSheet(QStringLiteral(
             "QFrame#frame_7 {"
-            "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 #B45309, stop:0.25 #D97706, stop:0.55 "
-            "#F59E0B, stop:0.8 #FBBF24, stop:1 #D97706);"
-            "    border: 1.5px solid #FDE047;"
-            "    border-radius: 0px;"
-            "    padding: 6px 12px;"
+            "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 #D97706, stop:0.5 #F59E0B, stop:1 #FBBF24);"
+            "    border: 1px solid #FDE047;"
+            "    border-radius: 12px;"
+            "    padding: 8px 14px;"
             "}"
             "QFrame#cabinetSideRow {"
-            "    background-color: rgba(15, 23, 42, 0.82);"
-            "    border: 1px solid rgba(251, 191, 36, 0.55);"
-            "    border-radius: 0px;"
-            "    padding: 2px 6px;"
+            "    background-color: rgba(15, 23, 42, 0.84);"
+            "    border: 1px solid rgba(251, 191, 36, 0.45);"
+            "    border-radius: 8px;"
+            "    padding: 4px 8px;"
             "}"
             "QFrame#cabinetSideRow:hover {"
             "    border-color: #FDE047;"
@@ -2757,12 +2759,12 @@ void MainWindow::updateCabinetUserCard()
         if (onlineBadge)
             onlineBadge->setStyleSheet(
                 "color: #064E3B; font-size: 9.5px; font-weight: bold; padding: 2px 7px; background-color: rgba(6, 95, "
-                "70, 0.20); border: 1px solid rgba(6, 95, 70, 0.40); border-radius: 0px;");
+                "70, 0.20); border: 1px solid rgba(6, 95, 70, 0.40); border-radius: 999px;");
 
         if (btnAddCredits)
             btnAddCredits->setStyleSheet(
                 "QPushButton { background-color: #0F172A; color: #F8FAFC; border: 1px solid #334155; font-size: 11px; "
-                "font-weight: 600; padding: 2px 10px; border-radius: 0px; } QPushButton:hover { background-color: "
+                "font-weight: 600; padding: 3px 12px; border-radius: 6px; } QPushButton:hover { background-color: "
                 "#1E293B; border-color: #FBBF24; color: #FBBF24; }");
 
         if (btnAddVip)
@@ -2794,17 +2796,17 @@ void MainWindow::updateCabinetUserCard()
         // No VIP, 0 credits: red gradient
         ui->frame_7->setStyleSheet(QStringLiteral(
             "QFrame#frame_7 {"
-            "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 rgba(127, 29, 29, 0.75), stop:0.35 "
-            "rgba(185, 28, 28, 0.65), stop:0.7 rgba(220, 38, 38, 0.58), stop:1 rgba(153, 27, 27, 0.75));"
-            "    border: 1.5px solid rgba(239, 68, 68, 0.85);"
-            "    border-radius: 0px;"
-            "    padding: 6px 12px;"
+            "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0.9, stop:0 rgba(153, 27, 27, 0.80), stop:0.5 "
+            "rgba(185, 28, 28, 0.72), stop:1 rgba(127, 29, 29, 0.80));"
+            "    border: 1px solid rgba(248, 113, 113, 0.55);"
+            "    border-radius: 12px;"
+            "    padding: 8px 14px;"
             "}"
             "QFrame#cabinetSideRow {"
-            "    background-color: rgba(15, 23, 42, 0.72);"
-            "    border: 1px solid rgba(239, 68, 68, 0.45);"
-            "    border-radius: 0px;"
-            "    padding: 2px 6px;"
+            "    background-color: rgba(15, 23, 42, 0.76);"
+            "    border: 1px solid rgba(239, 68, 68, 0.40);"
+            "    border-radius: 8px;"
+            "    padding: 4px 8px;"
             "}"
             "QFrame#cabinetSideRow:hover {"
             "    border-color: #EF4444;"
@@ -2826,12 +2828,12 @@ void MainWindow::updateCabinetUserCard()
         if (onlineBadge)
             onlineBadge->setStyleSheet(
                 "color: #FCA5A5; font-size: 9.5px; font-weight: bold; padding: 2px 7px; background-color: rgba(239, "
-                "68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 0px;");
+                "68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 999px;");
 
         if (btnAddCredits)
             btnAddCredits->setStyleSheet(
                 "QPushButton { background-color: #DC2626; color: #FFFFFF; border: 1px solid #EF4444; font-size: 11px; "
-                "font-weight: bold; padding: 2px 10px; border-radius: 0px; } QPushButton:hover { background-color: "
+                "font-weight: 600; padding: 3px 12px; border-radius: 6px; } QPushButton:hover { background-color: "
                 "#B91C1C; border-color: #FCA5A5; }");
 
         if (btnAddVip)
@@ -2865,8 +2867,8 @@ void MainWindow::updateCabinetUserCard()
             "QFrame#cabinetSideRow {"
             "    background-color: #070B14;"
             "    border: 1px solid #1E293B;"
-            "    border-radius: 0px;"
-            "    padding: 2px 6px;"
+            "    border-radius: 8px;"
+            "    padding: 4px 8px;"
             "}"
             "QFrame#cabinetSideRow:hover {"
             "    border-color: #334155;"
@@ -2888,7 +2890,7 @@ void MainWindow::updateCabinetUserCard()
         if (onlineBadge)
             onlineBadge->setStyleSheet(
                 "color: #34D399; font-size: 9.5px; font-weight: bold; padding: 2px 7px; background-color: rgba(52, "
-                "211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 0px;");
+                "211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 999px;");
 
         if (btnAddCredits)
             btnAddCredits->setStyleSheet(QString());

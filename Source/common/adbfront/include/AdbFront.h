@@ -180,7 +180,7 @@ public:
     std::int64_t swapTotal;
     std::int64_t swapUsed;
     bool swapEnabled;
-    bool isAndroid;
+    bool isAndroid = false;
 
     AdbSysInfo()
         : diskTotal(-1)
@@ -259,8 +259,8 @@ private:
     QTimer *deviceWatchTimer;
 };
 
-std::pair<bool, QString> adb_send_cmd(int &exitCode, const QStringList &arguments);
-std::pair<bool, QString> adb_send_cmd(const QStringList &arguments);
+std::pair<bool, QString> adb_send_cmd(int &exitCode, const QStringList &arguments, int timeoutMs = -1);
+std::pair<bool, QString> adb_send_cmd(const QStringList &arguments, int timeoutMs = -1);
 
 bool operator==(const AdbDevice &lhs, const AdbDevice &rhs);
 

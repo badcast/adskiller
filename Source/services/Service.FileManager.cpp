@@ -1002,6 +1002,11 @@ void FileManagerWidget::previewSelected()
     m_statusMsg->setText("Готово");
 }
 
+static QString shellQuote(const QString &value)
+{
+    return QString("'%1'").arg(QString(value).replace('\'', "'\\''"));
+}
+
 void FileManagerWidget::renameSelected()
 {
     int row = m_table->currentRow();
@@ -1033,7 +1038,7 @@ void FileManagerWidget::renameSelected()
     m_statusMsg->setText("Переименование...");
     qApp->processEvents();
 
-    auto reply = m_fileIO.commandQueueWaits(QString("mv \"%1\" \"%2\"").arg(oldPath, newPath));
+    auto reply = m_fileIO.commandQueueWaits(QString("mv %1 %2").arg(shellQuote(oldPath), shellQuote(newPath)));
     if (reply.first)
     {
         m_statusMsg->setText("Переименовано в " + newName);
@@ -1077,7 +1082,7 @@ void FileManagerWidget::deleteSelected()
     bool success = false;
     if (isDir)
     {
-        auto reply = m_fileIO.commandQueueWaits("rm -rf \"" + fullPath + "\"");
+        auto reply = m_fileIO.commandQueueWaits("rm -rf " + shellQuote(fullPath));
         success = reply.first;
     }
     else
@@ -1124,6 +1129,9 @@ void FileManagerWidget::createDirectory()
 
 void FileManagerWidget::resetSession()
 {
+    if (m_fileIO.isConnect())
+        m_fileIO.disconnect();
+    m_device = AdbDevice {};
     m_currentItems.clear();
     m_filteredItems.clear();
     m_historyBack.clear();

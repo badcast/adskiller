@@ -8,18 +8,16 @@ static QString formatMarkdown(const QString &raw)
     QString s = raw.toHtmlEscaped();
     s.replace("\r\n", "\n");
 
-    // Code blocks ```...```
     static QRegularExpression blockCodeRe(R"(```(?:\w+)?\n?([\s\S]*?)```)");
     s.replace(
         blockCodeRe,
-        "<pre style='background:#14161A; color:#4CC2FF; padding:6px 8px; border-radius: 0px; border:1px solid #282B32; "
-        "font-family:Consolas, monospace; font-size:10.5px; margin:4px 0;'>\\1</pre>");
+        "<pre style='background:#14161A; color:#4CC2FF; padding:8px 10px; border-radius:6px; border:1px solid #282B32; "
+        "font-family:Consolas, monospace; font-size:10.5px; margin:6px 0;'>\\1</pre>");
 
-    // Inline code `...`
     static QRegularExpression codeRe(R"(`([^`]+)`)");
     s.replace(
         codeRe,
-        "<code style='background:rgba(0,0,0,0.35); color:#4CC2FF; padding:1px 5px; border-radius: 0px; "
+        "<code style='background:rgba(0,0,0,0.28); color:#4CC2FF; padding:1px 5px; border-radius:4px; "
         "font-family:Consolas, monospace; font-size:11px;'>\\1</code>");
 
     // Bold **...**
@@ -60,15 +58,14 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
             "QFrame {"
             "   background-color: #0284C7;"
             "   border: 1px solid #1A8CE6;"
-            "   border-radius: 0px;"
-            "   border-radius: 0px;"
+            "   border-radius: 10px;"
             "}");
         m_cardFrame->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-        m_cardFrame->setMinimumWidth(60);
+        m_cardFrame->setMinimumWidth(64);
 
         QVBoxLayout *cardLayout = new QVBoxLayout(m_cardFrame);
-        cardLayout->setContentsMargins(11, 7, 11, 6);
-        cardLayout->setSpacing(3);
+        cardLayout->setContentsMargins(12, 8, 12, 7);
+        cardLayout->setSpacing(4);
 
         m_textLabel = new QLabel(this);
         m_textLabel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
@@ -99,24 +96,22 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
             "QFrame {"
             "   background-color: #1D2026;"
             "   border: 1px solid #2B2F38;"
-            "   border-radius: 0px;"
-            "   border-radius: 0px;"
+            "   border-radius: 10px;"
             "}");
         m_cardFrame->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
         QVBoxLayout *cardLayout = new QVBoxLayout(m_cardFrame);
-        cardLayout->setContentsMargins(11, 8, 11, 7);
-        cardLayout->setSpacing(4);
+        cardLayout->setContentsMargins(12, 9, 12, 8);
+        cardLayout->setSpacing(6);
 
-        // Header with AI avatar badge and Copy button
         QHBoxLayout *headerLayout = new QHBoxLayout();
         headerLayout->setContentsMargins(0, 0, 0, 0);
-        headerLayout->setSpacing(4);
+        headerLayout->setSpacing(6);
 
         QLabel *badge = new QLabel(this);
         badge->setText(
-            "<span style='background: rgba(76,194,255,0.12); color: #4CC2FF; padding: 2px 7px; border-radius: 0px; "
-            "font-weight: bold; font-size: 10px; border: 1px solid rgba(76,194,255,0.22);'>AdsKiller AI</span>");
+            "<span style='background: rgba(76,194,255,0.12); color: #4CC2FF; padding: 2px 8px; border-radius: 6px; "
+            "font-weight: 600; font-size: 10px; border: 1px solid rgba(76,194,255,0.22);'>AdsKiller AI</span>");
         badge->setTextFormat(Qt::RichText);
         badge->setStyleSheet("background: transparent; border: none;");
         headerLayout->addWidget(badge);
@@ -127,14 +122,14 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
         m_copyButton->setIcon(ThemeManager::icon(":/svg/copy"));
         m_copyButton->setIconSize(QSize(12, 12));
         m_copyButton->setToolTip("Скопировать ответ");
-        m_copyButton->setFixedSize(24, 20);
+        m_copyButton->setFixedSize(24, 22);
         m_copyButton->setCursor(Qt::PointingHandCursor);
         m_copyButton->setStyleSheet(
             "QPushButton {"
             "   background: rgba(255,255,255,0.05);"
             "   color: #8E9297;"
             "   border: 1px solid #363940;"
-            "   border-radius: 0px;"
+            "   border-radius: 6px;"
             "   font-size: 11px;"
             "   padding: 1px;"
             "}"
@@ -181,14 +176,14 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
         m_cardFrame->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         m_cardFrame->setStyleSheet(
             "QFrame {"
-            "   background-color: #0F172A;"
-            "   border: 1px solid #283748;"
-            "   border-radius: 0px;"
+            "   background-color: #14171D;"
+            "   border: 1px solid #282D37;"
+            "   border-radius: 10px;"
             "}");
 
         QVBoxLayout *cardLayout = new QVBoxLayout(m_cardFrame);
-        cardLayout->setContentsMargins(14, 14, 14, 14);
-        cardLayout->setSpacing(6);
+        cardLayout->setContentsMargins(16, 16, 16, 16);
+        cardLayout->setSpacing(8);
 
         QLabel *iconLabel = new QLabel(this);
         iconLabel->setAlignment(Qt::AlignCenter);
@@ -221,13 +216,13 @@ AIChatBubble::AIChatBubble(Type type, const QString &text, const QString &timeSt
         m_cardFrame->setStyleSheet(
             "QFrame {"
             "   background: rgba(255,255,255,0.03);"
-            "   border: 1px dashed rgba(255,255,255,0.15);"
-            "   border-radius: 0px;"
+            "   border: 1px dashed rgba(255,255,255,0.18);"
+            "   border-radius: 10px;"
             "}");
 
         QVBoxLayout *cardLayout = new QVBoxLayout(m_cardFrame);
-        cardLayout->setContentsMargins(14, 16, 14, 16);
-        cardLayout->setSpacing(6);
+        cardLayout->setContentsMargins(16, 18, 16, 18);
+        cardLayout->setSpacing(8);
 
         QLabel *iconLabel = new QLabel(this);
         iconLabel->setAlignment(Qt::AlignCenter);
@@ -264,23 +259,25 @@ AITypingIndicator::AITypingIndicator(QWidget *parent)
         "QFrame {"
         "   background-color: #1F2228;"
         "   border: 1px solid #2F333D;"
-        "   border-radius: 0px;"
-        "   border-radius: 0px;"
+        "   border-radius: 10px;"
         "}");
 
     QHBoxLayout *cardLayout = new QHBoxLayout(m_cardFrame);
-    cardLayout->setContentsMargins(12, 7, 14, 7);
+    cardLayout->setContentsMargins(12, 8, 14, 8);
     cardLayout->setSpacing(6);
 
     QLabel *badge = new QLabel("AI", this);
     badge->setStyleSheet(
-        "color: #4CC2FF; font-weight: bold; font-size: 10.5px; background: transparent; border: none;");
+        "color: #4CC2FF; font-weight: 700; font-size: 10.5px; background: transparent; border: none;");
     cardLayout->addWidget(badge);
 
     m_dotsLabel = new QLabel(this);
     m_dotsLabel->setTextFormat(Qt::RichText);
     m_dotsLabel->setText(
-        "<span style='color:#9CA3AF; font-size:10.5px;'>печатает <b style='color:#4CC2FF;'>●</b> * *</span>");
+        "<span style='color:#9CA3AF; font-size:10.5px;'>печатает "
+        "<b style='color:#4CC2FF;'>●</b> "
+        "<span style='color:#6B7280;'>●</span> "
+        "<span style='color:#6B7280;'>●</span></span>");
     m_dotsLabel->setStyleSheet("background: transparent; border: none;");
     cardLayout->addWidget(m_dotsLabel);
 
@@ -320,13 +317,22 @@ void AITypingIndicator::onTick()
     m_step = (m_step + 1) % 3;
     if (m_step == 0)
         m_dotsLabel->setText(
-            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает <b style='color:#4CC2FF;'>●</b> * *</span>");
+            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает "
+            "<b style='color:#4CC2FF;'>●</b> "
+            "<span style='color:#6B7280;'>●</span> "
+            "<span style='color:#6B7280;'>●</span></span>");
     else if (m_step == 1)
         m_dotsLabel->setText(
-            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает * <b style='color:#4CC2FF;'>●</b> *</span>");
+            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает "
+            "<span style='color:#6B7280;'>●</span> "
+            "<b style='color:#4CC2FF;'>●</b> "
+            "<span style='color:#6B7280;'>●</span></span>");
     else
         m_dotsLabel->setText(
-            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает * * <b style='color:#4CC2FF;'>●</b></span>");
+            "<span style='color:#9CA3AF; font-size:10.5px;'>печатает "
+            "<span style='color:#6B7280;'>●</span> "
+            "<span style='color:#6B7280;'>●</span> "
+            "<b style='color:#4CC2FF;'>●</b></span>");
 }
 
 AIChatView::AIChatView(QWidget *parent)
@@ -343,18 +349,18 @@ AIChatView::AIChatView(QWidget *parent)
         "QScrollArea#aiChatView, QScrollArea#aiChatMessagesArea {"
         "   background-color: #111215;"
         "   border: 1px solid #1E2128;"
-        "   border-radius: 0px;"
+        "   border-radius: 10px;"
         "}"
         "QScrollArea#aiChatView QScrollBar:vertical, QScrollArea#aiChatMessagesArea QScrollBar:vertical {"
-        "   width: 4px;"
+        "   width: 6px;"
         "   background: transparent;"
-        "   margin: 0px;"
+        "   margin: 4px 2px 4px 0px;"
         "}"
         "QScrollArea#aiChatView QScrollBar::handle:vertical, QScrollArea#aiChatMessagesArea "
         "QScrollBar::handle:vertical {"
         "   background: #363940;"
-        "   border-radius: 0px;"
-        "   min-height: 18px;"
+        "   border-radius: 3px;"
+        "   min-height: 24px;"
         "}"
         "QScrollArea#aiChatView QScrollBar::handle:vertical:hover, QScrollArea#aiChatMessagesArea "
         "QScrollBar::handle:vertical:hover {"
@@ -370,8 +376,8 @@ AIChatView::AIChatView(QWidget *parent)
     m_container->setStyleSheet("background: transparent;");
     m_container->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     m_layout = new QVBoxLayout(m_container);
-    m_layout->setContentsMargins(4, 6, 4, 6);
-    m_layout->setSpacing(8);
+    m_layout->setContentsMargins(8, 10, 8, 10);
+    m_layout->setSpacing(10);
 
     m_typingIndicator = new AITypingIndicator(m_container);
     m_layout->addWidget(m_typingIndicator);

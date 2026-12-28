@@ -2,6 +2,7 @@
 #include <QVBoxLayout>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QPalette>
 #include <QMouseEvent>
 #include <QGraphicsDropShadowEffect>
 #include <QPainterPath>
@@ -54,12 +55,9 @@ void RandomBlockProgress::paintEvent(QPaintEvent *event)
     float blockWidth = (float) (totalWidth - spacing * (cols - 1)) / cols;
     float blockHeight = (float) (totalHeight - spacing * (rows - 1)) / rows;
 
-    QLinearGradient activeGradient(0, 0, totalWidth, totalHeight);
-    activeGradient.setColorAt(0, QColor("#4776E6"));
-    activeGradient.setColorAt(1, QColor("#8E54E9"));
-    QBrush activeBrush(activeGradient);
-
-    QBrush inactiveBrush(QColor("#1A2639"));
+    const bool dark = QGuiApplication::palette().color(QPalette::Window).lightness() < 128;
+    QBrush activeBrush(QColor(dark ? "#0a84ff" : "#0071e3"));
+    QBrush inactiveBrush(dark ? QColor("#2c2c2e") : QColor("#e5e5ea"));
 
     painter.setPen(Qt::NoPen);
 
@@ -139,48 +137,50 @@ UpdateWindow::UpdateWindow(QWidget *parent)
     layout->addWidget(progressBarCurrent);
     layout->addLayout(blockLayout);
 
-    // Apply beautiful non-standard dark theme QSS
-    this->setStyleSheet(R"(
-        #mainContainer {
-            background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0B192C, stop:1 #050B14);
-            border: 1px solid #33FFFFFF;
-            border-radius: 16px;
-        }
-        #titleLabel {
-            color: #FF416C;
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: 2px;
-        }
-        #infoLabel {
-            color: #E0E0E0;
-            font-size: 13px;
-        }
-        #jokeLabel {
-            color: #8E54E9;
-            font-size: 14px;
-            font-style: italic;
-            margin-top: 5px;
-        }
-        #statsLabel {
-            color: #A0AABF;
-            font-size: 12px;
-            line-height: 1.5;
-        }
-        QProgressBar {
-            background-color: #1A2639;
-            border: none;
-            border-radius: 6px;
-            height: 12px;
-        }
-        QProgressBar::chunk {
-            background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #FF416C, stop:1 #FF4B2B);
-            border-radius: 6px;
-        }
-        #progTotal::chunk {
-            background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4776E6, stop:1 #8E54E9);
-        }
-    )");
+    const bool dark = QGuiApplication::palette().color(QPalette::Window).lightness() < 128;
+    const QString bg = dark ? QStringLiteral("#1c1c1e") : QStringLiteral("#ffffff");
+    const QString border = dark ? QStringLiteral("rgba(255,255,255,0.10)") : QStringLiteral("rgba(0,0,0,0.10)");
+    const QString fg = dark ? QStringLiteral("#f5f5f7") : QStringLiteral("#1d1d1f");
+    const QString fgMuted = dark ? QStringLiteral("#98989d") : QStringLiteral("#6e6e73");
+    const QString track = dark ? QStringLiteral("#2c2c2e") : QStringLiteral("#e5e5ea");
+    const QString accent = dark ? QStringLiteral("#0a84ff") : QStringLiteral("#0071e3");
+
+    this->setStyleSheet(QStringLiteral(
+        "#mainContainer {"
+        "    background-color: %1;"
+        "    border: 1px solid %2;"
+        "    border-radius: 12px;"
+        "}"
+        "#titleLabel {"
+        "    color: %3;"
+        "    font-size: 16px;"
+        "    font-weight: 700;"
+        "    letter-spacing: 0.8px;"
+        "}"
+        "#infoLabel {"
+        "    color: %3;"
+        "    font-size: 12.5px;"
+        "}"
+        "#jokeLabel {"
+        "    color: %4;"
+        "    font-size: 12px;"
+        "    margin-top: 2px;"
+        "}"
+        "#statsLabel {"
+        "    color: %4;"
+        "    font-size: 11.5px;"
+        "}"
+        "QProgressBar {"
+        "    background-color: %5;"
+        "    border: none;"
+        "    border-radius: 4px;"
+        "    height: 8px;"
+        "}"
+        "QProgressBar::chunk {"
+        "    background-color: %6;"
+        "    border-radius: 4px;"
+        "}")
+                            .arg(bg, border, fg, fgMuted, track, accent));
 
     // Joke timer
     QStringList jokes

@@ -2,32 +2,40 @@
 #include <utility>
 
 #include <QApplication>
+#include <QLockFile>
+#include <QStandardPaths>
 
 #include "UpdateManager.h"
 #include "Begin.h"
 #include "UpdateWindow.h"
+
+static QString lockFilePath(const QString &name)
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (dir.isEmpty())
+        dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    return QDir(dir).filePath(name);
+}
 
 int startProcessDownload(QApplication &app, QString &workDir, bool simulate);
 
 int main(int argc, char **argv)
 {
     QApplication a(argc, argv);
-    QSharedMemory sharedMemApp("imister.kz-app_adskiller_v1");
+
+    QLockFile appLock(lockFilePath(QStringLiteral("adskiller_v1.lock")));
+    appLock.setStaleLockTime(0);
     int waitAppCloseRetries = 20;
-    while (sharedMemApp.attach() && --waitAppCloseRetries > 0)
+    while (!appLock.tryLock(0) && --waitAppCloseRetries > 0)
     {
-        sharedMemApp.detach();
         QThread::msleep(500);
     }
-    if (sharedMemApp.isAttached())
-        sharedMemApp.detach();
+    if (appLock.isLocked())
+        appLock.unlock();
 
-    QSharedMemory sharedMemory("imister.kz-app_adskiller_v1_update");
-    if (sharedMemory.attach())
-    {
-        return 1;
-    }
-    if (!sharedMemory.create(1))
+    QLockFile updateLock(lockFilePath(QStringLiteral("adskiller_v1_update.lock")));
+    updateLock.setStaleLockTime(0);
+    if (!updateLock.tryLock(100))
     {
         return 1;
     }
@@ -63,7 +71,6 @@ int main(int argc, char **argv)
     if (!simulate && !hasMainBinary(workDir))
     {
         qDebug() << "Update manager require adskiller.exe in target directory";
-        sharedMemory.detach();
         return 1;
     }
 
@@ -80,14 +87,13 @@ int main(int argc, char **argv)
         if (!execInfo.exists() || !execInfo.isFile() || execDir != targetDir || !allowedName)
         {
             qDebug() << "Program file is not exists or not permitted";
-            sharedMemory.detach();
             return 1;
         }
         validatedExecPath = execInfo.absoluteFilePath();
     }
 
     int exitCode = startProcessDownload(a, workDir, simulate);
-    sharedMemory.detach();
+    updateLock.unlock();
     if (exitCode == 0 && !simulate && !validatedExecPath.isEmpty())
         QProcess::startDetached(validatedExecPath, QStringList(), workDir);
     return exitCode;

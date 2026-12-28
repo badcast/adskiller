@@ -23,51 +23,49 @@ PurchaseConfirmDialog::PurchaseConfirmDialog(QWidget *parent, const QString &dev
         "}");
 
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(22, 20, 22, 20);
-    mainLayout->setSpacing(16);
+    mainLayout->setContentsMargins(24, 22, 24, 22);
+    mainLayout->setSpacing(18);
 
-    // Header with icon and title
     QHBoxLayout *headerLayout = new QHBoxLayout();
     headerLayout->setSpacing(14);
 
     QLabel *iconLabel = new QLabel(this);
-    iconLabel->setFixedSize(48, 48);
+    iconLabel->setFixedSize(46, 46);
     iconLabel->setAlignment(Qt::AlignCenter);
-    iconLabel->setPixmap(QPixmap(":/svg/shield").scaled(26, 26, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    iconLabel->setPixmap(ThemeManager::icon(":/svg/shield").pixmap(24, 24));
     iconLabel->setStyleSheet(
-        "background-color: #1E3A5F;"
-        "border: 1px solid #2563EB;"
-        "border-radius: 0px;");
+        "background-color: rgba(37, 99, 235, 0.16);"
+        "border: 1px solid rgba(59, 130, 246, 0.35);"
+        "border-radius: 10px;");
     headerLayout->addWidget(iconLabel);
 
     QVBoxLayout *titleLayout = new QVBoxLayout();
     titleLayout->setSpacing(3);
 
     QLabel *titleLabel = new QLabel("Подтверждение оплаты", this);
-    titleLabel->setStyleSheet("color: #FFFFFF; font-size: 16px; font-weight: bold;");
+    titleLabel->setStyleSheet("color: #FFFFFF; font-size: 16px; font-weight: 700;");
     titleLayout->addWidget(titleLabel);
 
     QLabel *subtitleLabel = new QLabel("Очистка и обезвреживание рекламы", this);
-    subtitleLabel->setStyleSheet("color: #9CA3AF; font-size: 12px; font-weight: 500;");
+    subtitleLabel->setStyleSheet("color: #9CA3AF; font-size: 12px; font-weight: 400;");
     titleLayout->addWidget(subtitleLabel);
 
     headerLayout->addLayout(titleLayout);
     headerLayout->addStretch();
     mainLayout->addLayout(headerLayout);
 
-    // Details Card
     QFrame *cardFrame = new QFrame(this);
     cardFrame->setObjectName("purchaseDetailsCard");
     cardFrame->setStyleSheet(
         "QFrame#purchaseDetailsCard {"
         "   background-color: #141518;"
         "   border: 1px solid #282B32;"
-        "   border-radius: 0px;"
+        "   border-radius: 10px;"
         "}");
 
     QGridLayout *cardGrid = new QGridLayout(cardFrame);
-    cardGrid->setContentsMargins(16, 14, 16, 14);
-    cardGrid->setVerticalSpacing(10);
+    cardGrid->setContentsMargins(18, 16, 18, 16);
+    cardGrid->setVerticalSpacing(11);
     cardGrid->setHorizontalSpacing(16);
 
     QString cleanDevName = deviceName;
@@ -163,16 +161,15 @@ PurchaseConfirmDialog::PurchaseConfirmDialog(QWidget *parent, const QString &dev
         warnLabel->setStyleSheet(
             "background-color: rgba(239, 68, 68, 0.12);"
             "border: 1px solid rgba(239, 68, 68, 0.35);"
-            "border-radius: 0px;"
+            "border-radius: 8px;"
             "color: #FCA5A5;"
-            "font-size: 11px;"
-            "padding: 8px 10px;");
+            "font-size: 11.5px;"
+            "padding: 10px 12px;");
         mainLayout->addWidget(warnLabel);
     }
 
-    // Action Buttons
     QHBoxLayout *btnLayout = new QHBoxLayout();
-    btnLayout->setSpacing(12);
+    btnLayout->setSpacing(10);
 
     QPushButton *cancelBtn = new QPushButton("Отмена", this);
     cancelBtn->setCursor(Qt::PointingHandCursor);
@@ -181,7 +178,7 @@ PurchaseConfirmDialog::PurchaseConfirmDialog(QWidget *parent, const QString &dev
         "QPushButton {"
         "   background-color: #22252B;"
         "   border: 1px solid #32363E;"
-        "   border-radius: 0px;"
+        "   border-radius: 7px;"
         "   color: #D1D5DB;"
         "   font-size: 13px;"
         "   font-weight: 600;"
@@ -216,10 +213,10 @@ PurchaseConfirmDialog::PurchaseConfirmDialog(QWidget *parent, const QString &dev
         "QPushButton {"
         "   background-color: #10B981;"
         "   border: 1px solid #059669;"
-        "   border-radius: 0px;"
+        "   border-radius: 7px;"
         "   color: #FFFFFF;"
         "   font-size: 13px;"
-        "   font-weight: bold;"
+        "   font-weight: 600;"
         "   padding: 0px 24px;"
         "}"
         "QPushButton:hover {"

@@ -15,7 +15,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QProcess>
-#include <QSharedMemory>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>

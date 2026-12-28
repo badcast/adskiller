@@ -398,17 +398,17 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     const bool pressed = enabled && isDown();
 
     QPainterPath cardPath;
-    cardPath.addRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 16, 16);
+    cardPath.addRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 12, 12);
 
-    // Card surface and border
-    QColor fill = dark ? QColor(0x2c, 0x2c, 0x2e) : QColor(0xff, 0xff, 0xff);
-    QColor border = dark ? QColor(255, 255, 255, 18) : QColor(0, 0, 0, 20);
+    // Card surface and hairline border
+    QColor fill = dark ? QColor(0x24, 0x24, 0x27) : QColor(0xff, 0xff, 0xff);
+    QColor border = dark ? QColor(255, 255, 255, 20) : QColor(0, 0, 0, 20);
     if (pressed)
-        fill = dark ? QColor(0x26, 0x26, 0x28) : QColor(0xf2, 0xf2, 0xf5);
+        fill = dark ? QColor(0x1f, 0x1f, 0x22) : QColor(0xf0, 0xf0, 0xf4);
     else if (hovered)
     {
-        fill = dark ? QColor(0x34, 0x34, 0x36) : QColor(0xfc, 0xfc, 0xfd);
-        border = QColor(accent.red(), accent.green(), accent.blue(), 110);
+        fill = dark ? QColor(0x2c, 0x2c, 0x30) : QColor(0xfa, 0xfa, 0xfc);
+        border = QColor(accent.red(), accent.green(), accent.blue(), dark ? 140 : 120);
     }
     painter.fillPath(cardPath, fill);
 
@@ -418,7 +418,7 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     if (m_clickProgress > 0.0)
     {
         QColor c = accent;
-        c.setAlphaF((1.0 - m_clickProgress) * 0.12);
+        c.setAlphaF((1.0 - m_clickProgress) * 0.10);
         painter.fillPath(cardPath, c);
     }
     painter.restore();
@@ -429,10 +429,14 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     painter.setBrush(Qt::NoBrush);
     painter.drawPath(cardPath);
 
-    // Service icon
-    const int plateSize = 48;
+    // Icon container plate + service icon
+    const int plateSize = 44;
     const QRect plateRect(14, (h - plateSize) / 2, plateSize, plateSize);
-    const QRect iconRect = plateRect.adjusted(8, 8, -8, -8);
+    painter.setPen(QPen(dark ? QColor(255, 255, 255, 14) : QColor(0, 0, 0, 12), 1));
+    painter.setBrush(dark ? QColor(255, 255, 255, 10) : QColor(0, 0, 0, 8));
+    painter.drawRoundedRect(plateRect, 10, 10);
+    painter.setBrush(Qt::NoBrush);
+    const QRect iconRect = plateRect.adjusted(9, 9, -9, -9);
     painter.setOpacity(enabled ? 1.0 : 0.4);
     icon().paint(&painter, iconRect);
     painter.setOpacity(1.0);
@@ -469,8 +473,13 @@ void ServiceTileButton::paintEvent(QPaintEvent *)
     int flagsWidth = 0;
     for (int i = flags.size() - 1; i >= 0; --i)
     {
-        const int fw = ffm.horizontalAdvance(flags[i].text) + 14;
+        const int fw = ffm.horizontalAdvance(flags[i].text) + 12;
         const QRect r(flagsRight - fw, 10, fw, 16);
+        QColor bg = flags[i].color;
+        bg.setAlphaF(dark ? 0.18 : 0.12);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(bg);
+        painter.drawRoundedRect(r, 8, 8);
         painter.setFont(flagFont);
         painter.setPen(flags[i].color);
         painter.drawText(r, Qt::AlignCenter, flags[i].text);

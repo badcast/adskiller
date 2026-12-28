@@ -1082,6 +1082,9 @@ void ApkManagerWidget::copyRawDumpsys()
 
 void ApkManagerWidget::resetSession()
 {
+    if (m_shell.isConnect())
+        m_shell.disconnect();
+    m_device = AdbDevice {};
     m_allPackages.clear();
     m_iconCache.clear();
     m_currentDetails = AppDetails();
